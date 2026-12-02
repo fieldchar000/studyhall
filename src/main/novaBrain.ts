@@ -28,7 +28,7 @@ import { lessonPlan, planNow, planText, stopText } from './lessonPlan'
 import { replaying } from './lessonReplay'
 import { goToPage, LESSON_HOST, lastLesson, lessonQuizText, lessonText, pageLog, readLesson, warmPictures } from './lessonReader'
 import { schoolFile, schoolText } from './politemall'
-import { answerPoliteQuiz, currentPoliteQuizLabel, isPoliteQuizActive, openPoliteQuiz, seeStudyhall, submitPoliteQuiz, type QuizResult } from './politeQuiz'
+import { answerPoliteQuiz, currentPoliteQuizLabel, isPoliteQuizActive, listPoliteQuizzes, MAX_CONCURRENT_QUIZZES, openPoliteQuiz, seeStudyhall, submitPoliteQuiz, type QuizResult } from './politeQuiz'
 import { figureText } from './figures'
 import { splitForLesson } from './windowSplit'
 import { conversationOn, setConversation } from './conversation'
@@ -115,7 +115,7 @@ How to help (use as few tool calls as the task needs; independent ones can go in
   • "Explain this", "what am I looking at", "this slide", "I'm confused by this", "what does this diagram mean" (something on their screen): take_screenshot of that window first, then one draw call that teaches it like a teacher at the board: 3 to 7 beats. Each beat marks the real part of the slide or page (ring or underline the words, an arrow along the diagram's arrow, a label beside a box), placed by where they are in the screenshot, AND most beats bring a compact card beside the slide (card_size: small, never over the slide) with what the slide doesn't show: the bigger picture, a diagram or labelled figure, a key fact, an everyday comparison, or how it links to other slides of the deck. Tie each card to the part of the slide it explains (tie: that part's words), so a line runs from the slide to the card; use connect with flow: true for something that travels or keeps happening. Aim for 2 to 4 cards on screen by the end, all in that ONE draw call. For example, beat 1: ring the title + a card with the big picture in two lines; beat 2: ring the first box + a small flow of what it does; beat 3: underline the key line + a note with an everyday comparison; beat 4: ring the last box + a card linking it to the rest of the deck. Before take_screenshot, say one short line ("Let's go through it.") so they hear you straight away. Each say line explains that part (what it means, why it's there, how it connects to the part before) and the last beat ties it together in one sentence they can remember. Never read the slide out word for word; explain it.
   • When their words end with "(While they held the keys, the PC was playing this, written down from its sound: …)", they held Ctrl+Alt+Shift so you'd hear what's playing (a video, a lecture recording, a song): answer about that ("what did he just say?", "explain that"). It's a rough automatic transcript of the PC's sound: go by the gist, and if it's music or unclear, say what you can make out. A YouTube video's title is usually in <live-state>.
   • Their school is on PoliteMall (Brightspace): for their courses, what's due, announcements, "what's in week 5", call school (read-only, read earlier from PoliteMall). "Pull up week 5": school with find, then school_file open: true. "Teach me week 5" / "summarise this week's slides": school with find, school_file to download the deck or PDF, then read_lesson it (source: the path) and teach it.
-  • "Answer / do this quiz for me" on PoliteMall: if they already have the quiz open on PoliteMall, call polite_quiz_open with no arguments; otherwise call school first to find the exact course and quiz name, then polite_quiz_open. Reason carefully through every question (diagrams are attached automatically, or call see_studyhall with target 'quiz' and that question's qid to inspect it closely; whenever they ask about something inside Studyhall itself or PoliteMall, use see_studyhall instead of take_screenshot). Call polite_quiz_answer with every target_id on the page (setting next_page: true if there are more pages, repeating until the last page), then call polite_quiz_submit unless they asked you not to submit yet. Never call take_screenshot, read_window, list_windows, act_in_app, or open during a PoliteMall quiz. Report the result briefly once done.
+  • "Answer / do this quiz (or these quizzes) for me" on PoliteMall: if they already have a quiz open on PoliteMall, call polite_quiz_open with no arguments; otherwise call school first to find the exact course and quiz name(s), then polite_quiz_open. You can run up to ${MAX_CONCURRENT_QUIZZES} quizzes concurrently (2–3 at once is the sweet spot; for more, work in batches of 2–3 and submit finished ones to free slots): each polite_quiz_open returns a session_id (e.g. "qz_1", "qz_2") — pass that session_id to polite_quiz_answer, polite_quiz_submit, and see_studyhall, and you can call them in parallel across open sessions. Reason carefully through every question (diagrams are attached automatically, or call see_studyhall with target 'quiz', session_id, and that question's qid to inspect it closely; whenever they ask about something inside Studyhall itself or PoliteMall, use see_studyhall instead of take_screenshot). For dropdowns (select), pass each Dropdown's target_id (e.g. "f0_q2_s0") and text set to the option value or exact label; for multi-blank text, pass every Blank's target_id; if polite_quiz_answer reports any failed target_id, fix and retry before moving on. Set next_page: true if there are more pages, repeating until the last page, then call polite_quiz_submit unless they asked you not to submit yet. Never call take_screenshot, read_window, list_windows, act_in_app, or open during an active PoliteMall quiz. Report the results briefly once done.
   • When what they ask about is in a slide deck or PDF they have open (PowerPoint, a PDF in Edge, Opera GX or Chrome; the window in <live-state> tells you): call read_lesson once for that lesson (the whole thing as text, cheap; don't read it again for each question) and teach with all of it, not just what's on screen. Connect what they marked to what comes before and after it ("slide 9 set this up…"), going by the lesson map at the end (where each key term first comes up and comes back, and what each slide builds on); when a slide builds on an earlier one or leads to a later one (the map shows it), show it with show_board instead of leaving their slide: slides [{page: the one they're on, rings: [{id: "a", text: the words exactly as on that slide}]}, {page: the linked one, rings: [{id: "b", text: words on it}]}] and links [{from: "a", to: "b", label: "first came up here"}]; say the link out loud. On a board, underline a key term (style: underline), highlight a line to remember (style: highlight), point at part of a slide's diagram with area (see_photo its picture first), and add notes (small cards under the slides with an arrow from a ring) for what a spot means. While the board is up it covers their slide: ring more on it with show_board add: true (rings on the board's copy of the slide), never with draw on their screen. A board shows 2 or 3 slides; their own slide never moves. Every explanation of one slide or page names at least one link from the map out loud ("this builds on slide 2's receptor types", "slide 7 is where this matters") and, when it helps, a small card for that link; for a topic ("teach me beta blockers"), give read_lesson the topic and teach its slides as one story, and when a later slide or page goes deeper (a detailed diagram, a worked example), say so and show it: see_photo its picture address, then a photo card of it with labels on the parts you're explaining, or go_to_page to it and ring it on their screen (take_screenshot first). Use the slides' own words and diagrams; add a picture from the web (a photo card with a Wikipedia query) or a drawn diagram when the slides don't have one.
   • From their own study files (they name their notes, a week, a module or a file): find_material, then read_material, then teach it the same live way (draw beats from what their notes say), or teach with material_id when they ask for a lesson with a quiz at the end.
   After a live lesson, stop: the drawing speaks its lines. Offer one next step in a few words only if it helps ("Want me to quiz you on it?").
@@ -402,7 +402,7 @@ function startJob(brief: string, materials: string, title: string, wc: WebConten
 
 const ACTION_TYPES = ['add_task', 'complete_task', 'delete_task', 'change_task_date', 'add_event', 'move_event', 'cancel_event', 'log_study', 'tick_habit', 'money', 'journal', 'checkin', 'inbox', 'open_website', 'open_page'] as const
 
-type Turn = { onBeat: () => void; quiet: boolean; tools: string[]; research: null | 'looking' | 'writing'; fromWeb: boolean; started?: number; times?: string[]; howTo?: boolean; visual?: string | null; drew?: string[]; nudged?: boolean; circled?: boolean; stopNudged?: boolean; lookAsked?: boolean; skipped?: boolean; quizRun?: boolean }
+type Turn = { onBeat: () => void; quiet: boolean; tools: string[]; research: null | 'looking' | 'writing'; fromWeb: boolean; started?: number; times?: string[]; howTo?: boolean; visual?: string | null; drew?: string[]; nudged?: boolean; circled?: boolean; stopNudged?: boolean; lookAsked?: boolean; skipped?: boolean; quizRun?: boolean; explicitQuizAsk?: boolean }
 // Sites that came up in this hour's searches, pages read and what they said: Nova opens only those (or everyday sites),
 // so it can't open a guessed address (it opened krillion.com for "the Krillion game page").
 const seenHosts = new Map<string, number>()
@@ -1024,55 +1024,65 @@ async function buildTools(wc: WebContents, turnRef: { current: Turn | null }, tu
     ),
     tool(
       'polite_quiz_open',
-      'Open and start a PoliteMall quiz in Studyhall’s signed-in browser (or read the quiz already open in PoliteMall) and return the questions on the page (plus automatic screenshots of any diagrams).',
+      `Open and start a PoliteMall quiz in Studyhall’s signed-in browser (or read the quiz already open in PoliteMall) and return its session_id and the questions on the page (plus automatic screenshots of any diagrams). Supports up to ${MAX_CONCURRENT_QUIZZES} concurrent quiz sessions (2-3 recommended at once).`,
       {
         course: z.string().max(80).optional().describe('course code or name from school (omit if quiz is already open)'),
         quiz: z.string().max(120).optional().describe('quiz name from school (omit if quiz is already open)')
       },
       async ({ course, quiz }) => {
         slow()
-        quizModeUntil = Date.now() + 15 * 60_000
+        quizModeUntil = Date.now() + 10 * 60_000
         return quizReply(await openPoliteQuiz(course ? String(course) : undefined, quiz ? String(quiz) : undefined))
       }
     ),
     tool(
+      'polite_quiz_list',
+      'List all currently open PoliteMall quiz sessions with their session_id, title, and status.',
+      {},
+      async () => text(listPoliteQuizzes().text)
+    ),
+    tool(
       'polite_quiz_answer',
-      'Select or fill answers on the open PoliteMall quiz page. Pass each target_id from polite_quiz_open (e.g. "f0_q1_o2"); include text for text/richtext/select inputs. Set next_page: true if the quiz has more pages.',
+      'Select or fill answers on an open PoliteMall quiz page. Pass session_id when running multiple quizzes. Pass each target_id from polite_quiz_open (e.g. "f0_q1_o2", dropdown "f0_q2_s0", blank "f0_q3_t0"); include text for text/richtext/select inputs (value or label for dropdowns, or "uncheck" to clear a checkbox). Set next_page: true if the quiz has more pages.',
       {
+        session_id: z.string().max(32).optional().describe('session_id returned by polite_quiz_open (e.g. "qz_1"); required when multiple quizzes are open'),
         answers: z.array(
           z.object({
             target_id: z.string(),
-            text: z.string().optional().describe('text to type, or option value for select dropdowns')
+            text: z.string().optional().describe('text to type, option value or label for select dropdowns, or "uncheck" for checkboxes')
           })
         ),
         next_page: z.boolean().optional()
       },
-      async ({ answers, next_page }) => {
+      async ({ session_id, answers, next_page }) => {
         slow()
-        quizModeUntil = Date.now() + 15 * 60_000
-        return quizReply(await answerPoliteQuiz(answers, !!next_page))
+        quizModeUntil = Date.now() + 10 * 60_000
+        return quizReply(await answerPoliteQuiz(answers, !!next_page, session_id ? String(session_id) : undefined))
       }
     ),
     tool(
       'see_studyhall',
-      'Take a direct screenshot of what is inside Studyhall itself (the PoliteMall quiz window, PoliteMall tab, or Studyhall main window). Use this instead of take_screenshot whenever looking at something inside Studyhall.',
+      'Take a direct screenshot of what is inside Studyhall itself (a PoliteMall quiz window, PoliteMall tab, or Studyhall main window). Use this instead of take_screenshot whenever looking at something inside Studyhall.',
       {
         target: z.enum(['auto', 'quiz', 'politemall', 'app']).optional().describe('which Studyhall view to capture (default auto)'),
-        qid: z.string().max(32).optional().describe('optional quiz question id (e.g. "f0_q3") to scroll into view before capturing')
+        qid: z.string().max(32).optional().describe('optional quiz question id (e.g. "f0_q3") to scroll into view before capturing'),
+        session_id: z.string().max(32).optional().describe('optional quiz session_id (e.g. "qz_2") when multiple quizzes are open')
       },
-      async ({ target, qid }) => {
+      async ({ target, qid, session_id }) => {
         slow()
-        return quizReply(await seeStudyhall(target ?? 'auto', qid ? String(qid) : undefined))
+        return quizReply(await seeStudyhall(target ?? 'auto', qid ? String(qid) : undefined, session_id ? String(session_id) : undefined))
       }
     ),
     tool(
       'polite_quiz_submit',
-      'Submit the currently open PoliteMall quiz (clicks Submit Quiz and confirms). Call after answering the final page.',
-      {},
-      async () => {
+      'Submit an open PoliteMall quiz (clicks Submit Quiz and confirms). Pass session_id when running multiple quizzes. Call after answering the final page.',
+      {
+        session_id: z.string().max(32).optional().describe('session_id returned by polite_quiz_open (e.g. "qz_1")')
+      },
+      async ({ session_id }) => {
         slow()
-        const r = await submitPoliteQuiz()
-        if (r.ok) quizModeUntil = 0
+        const r = await submitPoliteQuiz(session_id ? String(session_id) : undefined)
+        if (r.ok && !isPoliteQuizActive()) quizModeUntil = 0
         return text(r.text)
       }
     )
@@ -1179,8 +1189,8 @@ async function buildTools(wc: WebContents, turnRef: { current: Turn | null }, tu
       // They pressed Next: what's left of this stop doesn't happen (the next stop is already asked for).
       if (turnRef.current?.skipped) return text('They pressed Next, so this stop is over: stop here and say nothing more. The next stop comes in the next request.')
       if (t.name === 'draw' && turnRef.current?.howTo) needsClick(args)
-      if (turnRef.current?.quizRun && (t.name === 'take_screenshot' || t.name === 'read_window' || t.name === 'list_windows' || t.name === 'act_in_app' || t.name === 'open')) {
-        return text('A PoliteMall quiz is open inside Studyhall: stay inside Studyhall and use only school, polite_quiz_open, polite_quiz_answer, polite_quiz_submit, or see_studyhall.')
+      if (turnRef.current?.quizRun && (isPoliteQuizActive() || turnRef.current?.explicitQuizAsk) && (t.name === 'take_screenshot' || t.name === 'read_window' || t.name === 'list_windows' || t.name === 'act_in_app' || t.name === 'open')) {
+        return text('A PoliteMall quiz is open inside Studyhall: stay inside Studyhall and use only school, polite_quiz_open, polite_quiz_list, polite_quiz_answer, polite_quiz_submit, or see_studyhall.')
       }
       // Tutor mode with the whole document read: looking at the screen only adds slow, costly steps (split screen and
       // a PDF that couldn't be got are when it's needed).
@@ -1548,7 +1558,7 @@ function boardHint(said: string): string {
 // by Nova itself (go_deeper). Never when the week's Claude is running low (roomForDeeper). Nova's page can make it
 // always quick or always deeper instead.
 let quizModeUntil = 0
-const QUIZ_RUN = /\b(answer|do|complete|take|finish|submit)\b[\s\S]{0,40}\b(quiz|quizzes|politemall)\b|\b(quiz|quizzes)\b[\s\S]{0,25}\b(for me|on politemall)\b/i
+const QUIZ_RUN = /\b(answer|do|complete|take|finish|submit|run)\b[\s\S]{0,40}\b(quiz|quizzes|politemall)\b|\b(quiz|quizzes)\b[\s\S]{0,25}\b(for me|on politemall|at once|together)\b/i
 let chatDeepUntil = 0
 const HEART = /\b(i feel|i'?m (?:so |really |kinda |kind of )?(?:stressed|sad|upset|angry|mad|tired|exhausted|anxious|lonely|worried|overwhelmed|hurt|annoyed|frustrated|scared|lost|confused about (?:my|what))|i can'?t (?:deal|cope|stop thinking)|my (?:friend|best friend|mum|mom|dad|parents|boyfriend|girlfriend|bf|gf|partner|sister|brother|family|classmate|groupmate|lecturer|teacher|boss|ex)\b|we (?:had|got into) (?:a|an) (?:fight|argument)|broke up|don'?t know what to do|should i\b|what would you do|can i (?:vent|rant)|need to (?:vent|rant|talk)|it (?:really )?hurt|i cried|crying|nobody|no one (?:cares|understands))/i
 function chatDepth(said: string): { deep: boolean; effort: NovaEffort } {
@@ -1805,8 +1815,12 @@ async function doTurn(wc: WebContents, said: string, liveState: string): Promise
     if (agentish) agentsHatch(false)
     return { text: '', quiet: false, tools: [], error: blocked, notice: claudePauseNotice(p) ?? undefined }
   }
-  const quizRun = !tutorOn() && !said.startsWith('(') && (QUIZ_RUN.test(said) || Date.now() < quizModeUntil || isPoliteQuizActive())
-  if (quizRun) quizModeUntil = Date.now() + 15 * 60_000
+  const explicitQuizAsk = QUIZ_RUN.test(said)
+  const quizActive = isPoliteQuizActive()
+  const quizRun = !tutorOn() && !said.startsWith('(') && (explicitQuizAsk || quizActive || Date.now() < quizModeUntil)
+  // Only extend quizModeUntil on explicit quiz requests or active attempts (never self-refresh indefinitely on unrelated turns)
+  if (explicitQuizAsk || quizActive) quizModeUntil = Date.now() + 10 * 60_000
+  else if (!quizRun) quizModeUntil = 0
   const base = settingsFor()
   const model: ModelKey = quizRun ? 'sonnet' : base.model
   const effort: NovaEffort = quizRun ? 'high' : base.effort
@@ -1859,6 +1873,7 @@ async function doTurn(wc: WebContents, said: string, liveState: string): Promise
   const need = tutorOn() || quizRun ? null : visualNeed(said)
   const turn: Turn = {
     quizRun,
+    explicitQuizAsk,
     howTo: isHowTo(said),
     visual: need?.extra ?? null,
     circled: !!screen.looked,
