@@ -464,9 +464,11 @@ export function QuizzesTab({ onDueChange }: { onDueChange?: (n: number) => void 
                           </ul>
                         )}
 
-                        {q.options.length === 0 && q.chosen.length > 0 && (
-                          <div className="pl-4 text-[12.5px] font-semibold text-[#7ee2b8]">Answer: {q.chosen.join(', ')}</div>
-                        )}
+                        {q.chosen.length > 0 &&
+                          (q.options.length === 0 ||
+                            !q.options.some((opt) => q.chosen.some((c) => c.toLowerCase().trim() === opt.toLowerCase().trim()))) && (
+                            <div className="pl-4 text-[12.5px] font-semibold text-[#7ee2b8]">Answer: {q.chosen.join(' · ')}</div>
+                          )}
 
                         {isEditing ? (
                           <div className="mt-1 flex flex-wrap items-center gap-2">

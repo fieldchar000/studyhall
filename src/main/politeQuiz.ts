@@ -354,7 +354,7 @@ async function clickButton(wc: WebContents, patterns: string[], dialogOnly = fal
             tag === 'D2L-DIALOG-CONFIRM' ||
             role === 'dialog' ||
             role === 'alertdialog' ||
-            /(?:^|\s)(?:d2l-dialog|ddial_o|vui-dialog|modal)(?:\s|$)/i.test(cls)
+            /(?:^|\\s)(?:d2l-dialog|ddial_o|vui-dialog|modal)(?:\\s|$)/i.test(cls)
           ) {
             return true
           }
@@ -460,12 +460,18 @@ async function readQuizPage(wc: WebContents): Promise<{
 
     const TEXT_SEL = 'input[type="text"], input[type="number"], input:not([type]), textarea'
 
+    const findRichBody = (root) => {
+      const fromIframe = walkAll(root, 'iframe')
+        .map((f) => { try { return f.contentDocument?.querySelector('[contenteditable="true"]') || null } catch { return null } })
+        .find(Boolean)
+      if (fromIframe) return fromIframe
+      return walkAll(root, '[contenteditable="true"]').find(isShown) || null
+    }
+
     const hasControls = (el) => {
       if (walkAll(el, 'input[type="radio"], input[type="checkbox"], select').some(isShown)) return true
       if (walkAll(el, TEXT_SEL).some(isShown)) return true
-      return [...el.querySelectorAll('iframe')].some((f) => {
-        try { return !!f.contentDocument?.querySelector('[contenteditable="true"]') } catch { return false }
-      })
+      return !!findRichBody(el)
     }
 
     // Prefer Brightspace's outer question wrapper (contains BOTH prompt + options).
@@ -547,9 +553,7 @@ async function readQuizPage(wc: WebContents): Promise<{
       const checks = walkAll(box, 'input[type="checkbox"]').filter(isShown)
       const selects = walkAll(box, 'select').filter(isShown)
       const texts = walkAll(box, TEXT_SEL).filter(isShown)
-      const richBody = [...box.querySelectorAll('iframe')]
-        .map((f) => { try { return f.contentDocument?.querySelector('[contenteditable="true"]') || null } catch { return null } })
-        .find(Boolean) || null
+      const richBody = findRichBody(box)
 
       // Detect real diagrams/photos/charts (>= 80x60), ignoring tiny Brightspace UI icons
       const hasImage = walkAll(box, 'img, canvas, svg').some((el) => {
@@ -630,7 +634,7 @@ async function readQuizPage(wc: WebContents): Promise<{
     return {
       questions,
       hasNext: hasBtn(/^next\\s*page$/i),
-      hasSubmit: hasBtn(/^submit\\s*quiz$/i),
+      hasSubmit: hasBtn(/^(?:go\\s+to\\s+)?submit\\s*quiz$/i),
       bodyText
     }
   })()`
@@ -939,7 +943,7 @@ export async function openPoliteQuiz(courseQuery?: string, quizQuery?: string): 
   if (!courseQuery && !quizQuery) {
     // Check visible PoliteMall tab first if user explicitly opened a quiz there
     const pv = politeView()
-    if (pv && !pv.webContents.isDestroyed() && isQuizSummaryOrAttemptUrl(pv.webContents.getURL())) {
+    if (pv && !pv.webContents.isDestroyed() && politeViewVisible() && isQuizSummaryOrAttemptUrl(pv.webContents.getURL())) {
       const existingView = [...sessions.values()].find((s) => s.source === 'view' && !s.wc.isDestroyed())
       const dt = await pv.webContents.mainFrame.executeJavaScript('document.title', true).catch(() => '')
       const title =
@@ -1059,7 +1063,9 @@ export async function openPoliteQuiz(courseQuery?: string, quizQuery?: string): 
 
       w.showInactive()
       if (activeWins.length === 0) w.focus()
-      await w.loadURL(url)
+      await w.loadURL(url).catch((e) => {
+        if (!String(e).includes('ERR_ABORTED')) throw e
+      })
       await sleep(1600)
     }
   }
@@ -1319,7 +1325,7 @@ export async function submitPoliteQuiz(sessionId?: string): Promise<{ ok: boolea
   const beforeUrl = wc.getURL()
   const beforeQuestions = (await readQuizPage(wc)).questions.length
 
-  const first = await clickButton(wc, ['^submit\\s*quiz$'])
+  const first = await clickButton(wc, ['^(?:go\\s+to\\s+)?submit\\s*quiz$'])
   if (!first) return { ok: false, text: `Quiz [${session.id}]: Could not find the "Submit Quiz" button on the current page.` }
 
   // Wait up to 10s for Brightspace's confirmation page or dialog to appear, then confirm
