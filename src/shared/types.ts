@@ -1504,6 +1504,12 @@ export interface Api {
         note?: string
       }[]
     }): Promise<SavedQuiz>
+    exportPdf(options: {
+      quizIds: string[]
+      includeAnswers?: boolean
+      title?: string
+    }): Promise<{ ok: boolean; path?: string; cancelled?: boolean; error?: string }>
+    openExport(filePath: string, reveal?: boolean): Promise<boolean>
     onChanged(cb: () => void): () => void
   }
   /** Bauer's local AI (PC only; on the pad these reject). */

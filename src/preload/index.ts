@@ -418,6 +418,8 @@ const api: Api = {
       ipcRenderer.invoke('quizzes:updateNote', quizId, questionId, note),
     remove: (id) => ipcRenderer.invoke('quizzes:remove', id),
     addManual: (input) => ipcRenderer.invoke('quizzes:addManual', input),
+    exportPdf: (options) => ipcRenderer.invoke('quizzes:exportPdf', options),
+    openExport: (filePath, reveal) => ipcRenderer.invoke('quizzes:openExport', filePath, reveal),
     onChanged: (cb) => on('quizzes:changed', cb)
   },
   claude: {

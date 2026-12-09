@@ -13,8 +13,10 @@ import { clearClaudeActivity } from './claude'
 import {
   createManualQuiz,
   deleteSavedQuiz,
+  exportQuizzesPdf,
   getSavedQuiz,
   listSavedQuizzes,
+  openExportedQuizPdf,
   reviewQuizQuestion,
   updateQuizQuestionNote
 } from './politeQuizStore'
@@ -152,6 +154,10 @@ export function registerLessonsIpc(notify: (title: string, body: string) => void
   )
   ipcMain.handle('quizzes:remove', (_e, id: string) => deleteSavedQuiz(String(id ?? '')))
   ipcMain.handle('quizzes:addManual', (_e, input) => createManualQuiz(input))
+  ipcMain.handle('quizzes:exportPdf', (_e, opts) => exportQuizzesPdf(opts ?? {}))
+  ipcMain.handle('quizzes:openExport', (_e, filePath: string, reveal?: boolean) =>
+    openExportedQuizPdf(String(filePath ?? ''), !!reveal)
+  )
   ipcMain.handle('lessons:list', async () => (await listRuns()).map(summary))
   ipcMain.handle('lessons:get', async (_e, id: string) => {
     const r = await getRun(String(id))

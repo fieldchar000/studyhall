@@ -42,6 +42,8 @@ export function QuizzesTab({ onDueChange }: { onDueChange?: (n: number) => void 
   const [editingNote, setEditingNote] = useState<{ quizId: string; qId: string; text: string } | null>(null)
   const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState({ course: '', title: '', prompt: '', options: '', answer: '', note: '' })
+  const [exporting, setExporting] = useState<string | null>(null)
+  const [exportNotice, setExportNotice] = useState<{ path?: string; error?: string; name?: string } | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -153,6 +155,30 @@ export function QuizzesTab({ onDueChange }: { onDueChange?: (n: number) => void 
     await api.quizzes?.remove(id)
     if (selectedId === id) setSelectedId(null)
     void load()
+  }
+
+  const runExportPdf = async (
+    key: string,
+    quizIds: string[],
+    includeAnswers: boolean,
+    title?: string
+  ): Promise<void> => {
+    if (!api.quizzes?.exportPdf || !quizIds.length || exporting) return
+    setExporting(key)
+    setExportNotice(null)
+    try {
+      const res = await api.quizzes.exportPdf({ quizIds, includeAnswers, title })
+      if (res.ok && res.path) {
+        const name = res.path.split(/[\\/]/).pop() || 'quiz.pdf'
+        setExportNotice({ path: res.path, name })
+      } else if (!res.cancelled) {
+        setExportNotice({ error: res.error || 'Could not export PDF.' })
+      }
+    } catch (e) {
+      setExportNotice({ error: e instanceof Error ? e.message : 'Could not export PDF.' })
+    } finally {
+      setExporting(null)
+    }
   }
 
   const submitManual = async (e: React.FormEvent): Promise<void> => {
@@ -316,11 +342,54 @@ export function QuizzesTab({ onDueChange }: { onDueChange?: (n: number) => void 
           >
             {dueItems.length ? `Review due (${dueItems.length})` : 'All caught up'}
           </button>
+          {filtered.length > 1 && api.quizzes?.exportPdf && (
+            <button
+              className="glass rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-40"
+              disabled={!!exporting}
+              onClick={() =>
+                void runExportPdf(
+                  'all',
+                  filtered.map((q) => q.id),
+                  true,
+                  courseFilter === 'ALL' ? 'All Saved Quizzes' : `${courseFilter} Quizzes`
+                )
+              }
+            >
+              {exporting === 'all' ? 'Exporting PDF…' : `Export all PDF (${filtered.length})`}
+            </button>
+          )}
           <button className="glass rounded-full px-4 py-2 text-sm font-semibold" onClick={() => setAdding((v) => !v)}>
             {adding ? 'Close' : '+ Add question'}
           </button>
         </div>
       </section>
+
+      {exportNotice && (
+        <div className="card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs">
+          {exportNotice.path ? (
+            <div className="text-[#7ee2b8]">
+              Saved PDF: <b className="text-ink">{exportNotice.name}</b>
+            </div>
+          ) : (
+            <div className="text-[#f08a7a]">{exportNotice.error}</div>
+          )}
+          <div className="flex items-center gap-3">
+            {exportNotice.path && api.quizzes?.openExport && (
+              <>
+                <button className="underline hover:text-ink" onClick={() => void api.quizzes?.openExport(exportNotice.path!, false)}>
+                  Open PDF
+                </button>
+                <button className="underline hover:text-ink" onClick={() => void api.quizzes?.openExport(exportNotice.path!, true)}>
+                  Show in folder
+                </button>
+              </>
+            )}
+            <button className="text-muted hover:text-ink" onClick={() => setExportNotice(null)}>
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       {adding && (
         <form className="card flex flex-col gap-3 rounded-2xl p-5" onSubmit={(e) => void submitManual(e)}>
@@ -417,6 +486,25 @@ export function QuizzesTab({ onDueChange }: { onDueChange?: (n: number) => void 
                     <button className="glass rounded-full px-3.5 py-1.5 text-xs font-semibold" onClick={() => startReview(quizItems)}>
                       Practice all
                     </button>
+                    {api.quizzes?.exportPdf && (
+                      <>
+                        <button
+                          className="glass rounded-full px-3.5 py-1.5 text-xs font-semibold disabled:opacity-40"
+                          disabled={!!exporting}
+                          onClick={() => void runExportPdf(`pdf:${qz.id}`, [qz.id], true)}
+                        >
+                          {exporting === `pdf:${qz.id}` ? 'Exporting…' : 'Export PDF'}
+                        </button>
+                        <button
+                          className="glass rounded-full px-3.5 py-1.5 text-xs font-semibold disabled:opacity-40"
+                          disabled={!!exporting}
+                          title="Questions and images without marked answers, plus an Answer Key on the last page"
+                          onClick={() => void runExportPdf(`blank:${qz.id}`, [qz.id], false)}
+                        >
+                          {exporting === `blank:${qz.id}` ? 'Exporting…' : 'Blank PDF'}
+                        </button>
+                      </>
+                    )}
                     <button className="nova-quiet danger text-xs" onClick={() => void removeQuiz(qz.id)}>
                       Delete
                     </button>
