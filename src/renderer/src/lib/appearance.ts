@@ -6,14 +6,18 @@ import { useSyncExternalStore } from 'react'
 export type Theme = 'system' | 'light' | 'dark'
 export type Accent = 'mode' | 'violet' | 'blue' | 'emerald' | 'cyan' | 'rose' | 'amber'
 
+/** Full: things move in 3D. Calm: solid-looking, but still. Flat: the plain look from before v0.86. */
+export type Depth = 'full' | 'calm' | 'flat'
+
 export interface Appearance {
   theme: Theme
   accent: Accent // 'mode' = each category has its own colour
   glow: boolean
+  depth: Depth
 }
 
 const KEY = 'sh-appearance'
-const DEFAULTS: Appearance = { theme: 'system', accent: 'mode', glow: true }
+const DEFAULTS: Appearance = { theme: 'system', accent: 'mode', glow: true, depth: 'full' }
 
 let current: Appearance = (() => {
   try {
@@ -35,6 +39,10 @@ function apply(): void {
   if (current.accent === 'mode') delete root.dataset.accent
   else root.dataset.accent = current.accent
   root.dataset.glow = current.glow ? 'on' : 'off'
+  // (the main window only: Nova's see-through windows, the voice panel and lessons keep their own look)
+  const main = !location.hash
+  root.dataset.depth = main ? current.depth : 'flat'
+  root.classList.toggle('deep', main && current.depth !== 'flat')
 }
 apply()
 dark.addEventListener('change', apply)

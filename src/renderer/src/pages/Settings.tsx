@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Mode, PoliteStatus, Prefs } from '@shared/types'
 import { Icon } from '@/components/ui'
+import { setAppearance, useAppearance, type Depth } from '@/lib/appearance'
 import { api, notifyChanged, track, useLive } from '@/lib/data'
 import { setEnabledModes, setMode, useEnabledModes, useMode, useProfile } from '@/lib/profile'
 import { shortcutLabel } from './Inbox'
@@ -26,6 +27,7 @@ export function SettingsPage(): React.JSX.Element {
   )
   const { data: prefs } = useLive(['prefs'], () => api.prefs.get(), [])
   const { data: shortcut } = useLive(['prefs'], () => api.capture.shortcutStatus(), [])
+  const { depth } = useAppearance()
   const savePrefs = (patch: Partial<Prefs>): void => void track(api.prefs.set(patch)).then(() => notifyChanged('prefs'))
 
   const pref = (key: keyof Prefs, label: string, hint?: string): React.JSX.Element => (
@@ -120,12 +122,31 @@ export function SettingsPage(): React.JSX.Element {
       </section>
 
       <section className="card mb-4 p-5">
+        <h2 className="mb-1 font-semibold">Depth</h2>
+        <p className="mb-3 text-sm text-muted">
+          {phone ? 'How solid the panels and buttons look.' : 'How 3D the app looks. Full: cards lean towards your mouse. Calm: the same look, but nothing moves. Flat: the plain look (lightest on battery).'}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ['full', 'Full'],
+              ['calm', 'Calm'],
+              ['flat', 'Flat']
+            ] as [Depth, string][]
+          ).map(([k, label]) => (
+            <button key={k} aria-pressed={depth === k} onClick={() => setAppearance({ depth: k })} className={`pick ${depth === k ? 'on' : ''}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="card mb-4 p-5">
         <h2 className="mb-2 font-semibold">{phone ? 'Notifications' : 'Tray & notifications'}</h2>
         {!phone && pref('closeToTray', 'Keep running in the tray when I close the window', 'The focus timer and reminders keep working. Quit from the tray icon menu.')}
         {!phone && pref('launchAtLogin', 'Start Studyhall when I sign in to Windows', 'Starts quietly in the tray. Works in the installed app.')}
         {pref('notifyDeadlines', 'Remind me about deadlines', 'About 24 hours and 1 hour before tasks and assessments are due.')}
         {pref('notifyTimer', 'Notify me when a focus session or break ends')}
-        {pref('notifyMessages', 'Notify me about new server messages', 'Only while Studyhall is in the background; muted channels stay quiet.')}
         {pref('notifyBudgets', 'Budget alerts', 'When a category reaches 80% and 100% of its monthly budget.')}
         {pref('notifyPeople', 'Birthdays and anniversaries', 'Two weeks before, three days before and on the day — with gift ideas from their page.')}
         {pref('notifyCheckin', 'Evening check-in and weekly review', 'A nudge at 9pm if you haven’t checked in, and on Sunday evening when your week in review is ready.')}

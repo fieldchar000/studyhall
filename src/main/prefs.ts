@@ -9,7 +9,6 @@ const DEFAULTS: Prefs = {
   launchAtLogin: false,
   notifyDeadlines: true,
   notifyTimer: true,
-  notifyMessages: true,
   notifyBudgets: true,
   notifyPeople: true,
   notifyCheckin: true,

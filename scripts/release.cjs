@@ -32,7 +32,7 @@ pkg.version = version
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
 git('add', '-A')
 try {
-  git('commit', '-m', `Release v${version}${notes ? `\n\n${notes}` : ''}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`)
+  git('commit', '-m', `Release v${version}${notes ? `\n\n${notes}` : ''}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`)
 } catch {
   /* nothing to commit */
 }

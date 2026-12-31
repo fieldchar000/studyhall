@@ -5,16 +5,14 @@ import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { closeDb, getDb, getSetting, onDbChange, openDb, setSetting, setWriteGuard } from './db'
 import { cloudStatus, currentUserId, onAccountChange, restoreSession } from './cloud/account'
-import { describeMessage, guardWrite, publishPresence, startLive, stopLive } from './cloud/social'
+import { guardWrite, startLive, stopLive } from './cloud/social'
 import { configureSync, requestSync } from './cloud/sync'
-import { closeAllVideoRooms, isVideoContents } from './video'
 import { closeSpotifyPlayer, isSpotifyContents, openSpotifyPlayer } from './spotify'
 import { initUpdater } from './updater'
 import { initOculus, isOculusContents, stopOculus } from './oculus'
 import { applyLanShare, stopLanShare } from './lanshare'
 import { startFeedRefresh } from './feeds'
 import { SYNC_TABLES } from '@shared/sync'
-import type { DeepLink } from '@shared/cloud'
 import { serveMaterial } from './files'
 import { icsHooks, refreshSubscriptions } from './ics'
 import { withCourseNames } from './courseNames'
@@ -29,6 +27,7 @@ import { readReceipt, savingsLines, spendingInsights, splitBill, subscriptions }
 import { dayFacts, weekReflection, writeDiary } from './diary'
 import { planRevision } from './examPlan'
 import { fileFromPoliteMall, recallCourses, setRecallCourses, type RecallCourses } from './politeFiling'
+import { askChat, chatThread, chatThreads, deleteChat, quizFrom, refresher, weekRefresher, type ChatContext } from './studyChat'
 import { makeStatus, markSaq, startRecallMaking } from './recallMake'
 import { recallHooks } from './recallQuiz'
 import { lastSpokeUp, startWatcher, watchHooks } from './watcher'
@@ -167,24 +166,9 @@ let captureWindow: BrowserWindow | null = null
 
 /** Send to every window (main app + quick capture). */
 function broadcast(channel: string, ...args: unknown[]): void {
-  for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed() && !isVideoContents(w.webContents.session) && !isSpotifyContents(w.webContents.session)) w.webContents.send(channel, ...args)
+  for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed() && !isSpotifyContents(w.webContents.session)) w.webContents.send(channel, ...args)
 }
 
-// ---------- studyhall:// links (invites) ----------
-let pendingLink: DeepLink | null = null
-function handleDeepLink(argv: string[]): void {
-  const url = argv.find((a) => a.toLowerCase().startsWith('studyhall://'))
-  const m = url && /^studyhall:\/\/invite\/([A-Za-z0-9]{4,20})/i.exec(url)
-  if (!m) return
-  pendingLink = { kind: 'invite', code: m[1].toUpperCase() }
-  deliverDeepLink()
-}
-function deliverDeepLink(): void {
-  if (!pendingLink || !mainWindow || mainWindow.webContents.isLoading()) return
-  showWindow()
-  mainWindow.webContents.send('app:deeplink', pendingLink)
-  pendingLink = null
-}
 let quitting = false // true once the user really wants to exit (tray "Quit", Windows shutdown)
 
 const SECURE_PREFS = {
@@ -353,14 +337,13 @@ function createWindow(forceShow = false): void {
   // Windows is shutting down / logging off: really quit instead of hiding to the tray.
   win.on('session-end', () => (quitting = true))
 
-  win.webContents.on('did-finish-load', deliverDeepLink)
   win.loadURL(appUrl())
 }
 
 /** Lock down every window/frame: no navigation away, no popups, no webviews. */
 function hardenContents(): void {
   app.on('web-contents-created', (_e, contents) => {
-    if (isVideoContents(contents.session) || isSpotifyContents(contents.session) || isOculusContents(contents.session) || isPoliteContents(contents.session)) return // own rules
+    if (isSpotifyContents(contents.session) || isOculusContents(contents.session) || isPoliteContents(contents.session)) return // own rules
     contents.on('will-navigate', (e, url) => {
       if (!url.startsWith(APP_ORIGIN) && !(DEV_URL && url.startsWith(DEV_URL))) e.preventDefault()
     })
@@ -380,10 +363,7 @@ if (process.env.STUDYHALL_OFFSCREEN === '1') app.commandLine.appendSwitch('disab
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  app.on('second-instance', (_e, argv) => {
-    showWindow()
-    handleDeepLink(argv)
-  })
+  app.on('second-instance', () => showWindow())
 
   // Windows needs an app id for notifications (must match appId in electron-builder.yml).
   app.setAppUserModelId(app.isPackaged ? 'com.studyhall.app' : process.execPath)
@@ -515,6 +495,18 @@ if (!app.requestSingleInstanceLock()) {
         // Active recall on the PC: marking short answers, what's being prepared, and which courses.
         handle('recall:markSaq', (_e, q: { prompt: string; answer: string }, given: string) => markSaq(q, String(given ?? '')))
         handle('recall:status', () => makeStatus())
+        // The Claude chat beside what you're studying (studyChat.ts): the answer arrives piece by piece.
+        const piece =
+          (tag: string) =>
+          (text: string): void =>
+            mainWindow?.webContents.send('chat:text', tag, text)
+        handle('chat:ask', (_e, tag: string, id: string | null, question: string, c: ChatContext) => askChat(id, String(question ?? ''), c ?? { title: '' }, piece(String(tag))))
+        handle('chat:refresher', (_e, tag: string, c: ChatContext) => refresher(c ?? { title: '' }, piece(String(tag))))
+        handle('chat:weekRefresher', (_e, weekId: string) => weekRefresher(String(weekId)))
+        handle('chat:quiz', (_e, text: string, title: string, moduleId: string) => quizFrom(String(text ?? ''), String(title ?? ''), String(moduleId)))
+        handle('chat:threads', () => chatThreads())
+        handle('chat:thread', (_e, id: string) => chatThread(String(id)))
+        handle('chat:delete', (_e, id: string) => deleteChat(String(id)))
         handle('recall:courses', (_e, patch?: Partial<RecallCourses>) => (patch && typeof patch === 'object' ? setRecallCourses(patch) : recallCourses()))
         handle('recall:fileNow', () => fileFromPoliteMall())
         // GK's space: the 24-hour TL;DR, and YouTube channels and subreddits added as feeds (gkspace.ts).
@@ -772,13 +764,7 @@ if (!app.requestSingleInstanceLock()) {
       broadcast('cloud:status', cloudStatus())
       broadcast('db:changed', '*')
       if (currentUserId())
-        startLive((table, payload) => {
-          broadcast('cloud:event', table)
-          // New chat message while Studyhall isn't in front: desktop notification.
-          if (table === 'messages' && payload.eventType === 'INSERT' && getPrefs().notifyMessages && !mainWindow?.isFocused()) {
-            void describeMessage(payload.new).then((m) => m && notify(m.title, m.body, 'servers')).catch(() => {})
-          }
-        })
+        startLive((table) => broadcast('cloud:event', table))
       else stopLive()
     })
     void restoreSession()
@@ -791,11 +777,6 @@ if (!app.requestSingleInstanceLock()) {
       broadcast('app:update', s)
       if (s.status === 'ready') notify('Studyhall update ready', `Version ${s.version} will install when you restart Studyhall.`)
     })
-
-    // studyhall:// links open the app (registered per-user; the installer registers it too).
-    // (Only the installed app registers, so test builds never take over your links.)
-    if (app.isPackaged) app.setAsDefaultProtocolClient('studyhall')
-    handleDeepLink(process.argv)
 
     createWindow()
     syncVoiceWindow() // "Hey Nova" keeps listening while Studyhall is in the tray
@@ -816,10 +797,7 @@ if (!app.requestSingleInstanceLock()) {
     timer.initTimer(
       (state, remaining, changed) => {
         updateTray(state, remaining)
-        if (changed) {
-          mainWindow?.webContents.send('timer:state', state)
-          void publishPresence() // friends see "focusing" straight away
-        }
+        if (changed) mainWindow?.webContents.send('timer:state', state)
       },
       (title, body) => {
         if (getPrefs().notifyTimer) notify(title, body, 'focus')
@@ -912,7 +890,6 @@ app.on('before-quit', () => (quitting = true))
     setClaudeWarm(false) // close waiting Claude Code sessions
     setNovaAllowed(false)
     stopEyes()
-    closeAllVideoRooms()
     stopOculus()
     stopLanShare()
     closeSpotifyPlayer()

@@ -1,5 +1,5 @@
 // Life → Habits: tick things off each day. A habit can be daily or "N days a week"
-// (realistic targets keep streaks alive). Checking one off also earns Pixel Quest gems.
+// (realistic targets keep streaks alive).
 
 import { useMemo, useState, useRef } from 'react'
 import type { Habit, HabitCheck } from '@shared/types'
@@ -177,13 +177,6 @@ export function HabitsPage(): React.JSX.Element {
           })}
         </div>
       )}
-      <p className="mt-4 text-xs text-muted">
-        Each habit ticked off earns 💎 10 in{' '}
-        <button className="underline" onClick={() => navigate({ name: 'game' })}>
-          Pixel Quest
-        </button>
-        .
-      </p>
     </div>
   )
 }

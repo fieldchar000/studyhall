@@ -1,7 +1,7 @@
 {
   "name": "studyhall",
   "productName": "Studyhall",
-  "version": "0.85.0",
+  "version": "0.86.0",
   "description": "Local-first study and work planner",
   "author": "Studyhall",
   "private": true,
@@ -18,7 +18,7 @@
     "preview:mobile": "vite preview -c vite.mobile.config.ts --port 5180"
   },
   "devDependencies": {
-    "@anthropic-ai/claude-agent-sdk": "0.3.317",
+    "@anthropic-ai/claude-agent-sdk": "0.3.358",
     "@anthropic-ai/sdk": "1.4.0",
     "@capacitor/android": "^8.5.2",
     "@capacitor/app": "^8.1.1",
@@ -26,7 +26,6 @@
     "@capacitor/core": "^8.5.2",
     "@capacitor/filesystem": "^8.1.3",
     "@capacitor/local-notifications": "^8.3.1",
-    "@fontsource/press-start-2p": "^5.3.0",
     "@fontsource/silkscreen": "5.3.0",
     "@fontsource/vt323": "5.3.0",
     "@fullcalendar/core": "^6.1.21",

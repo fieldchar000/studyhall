@@ -1,4 +1,5 @@
-// Share a module (read-only) or a note (view or edit) with a friend.
+// Share a module (read-only) or a note (view or edit) with someone you already connected with (the Friends page is
+// gone, so the button only shows if there is someone).
 
 import { useState } from 'react'
 import { api, useLive } from '@/lib/data'
@@ -10,7 +11,9 @@ const errText = (e: unknown): string => String(e instanceof Error ? e.message : 
 export function ShareButton({ type, id, ownerId }: { type: 'module' | 'note'; id: string; ownerId: string }): React.JSX.Element | null {
   const c = useCloud()
   const [open, setOpen] = useState(false)
-  if (!c?.signedIn || ownerId !== c.userId) return null
+  const mine = !!c?.signedIn && ownerId === c.userId
+  const { data: friends } = useLive([], () => (mine ? api.cloud.friends().catch(() => []) : Promise.resolve([])), [mine])
+  if (!mine || !friends?.length) return null
   return (
     <>
       <button className="btn-ghost" title={`Share this ${type} with a friend`} onClick={() => setOpen(true)}>
@@ -53,9 +56,7 @@ function ShareDialog({ type, id, onClose }: { type: 'module' | 'note'; id: strin
             ? 'Your friend gets a read-only copy of this module: its weeks, assessments, notes and any files you switched to “Sync file”. It updates as you edit.'
             : 'Your friend sees this note in their Notes. With “can edit” you can both change it (the latest edit wins).'}
         </p>
-        {friends?.length === 0 ? (
-          <div className="text-muted">You can only share with friends — invite someone from the Friends page first.</div>
-        ) : (
+        {!!friends?.length && (
           <div className="flex gap-2">
             <select className="field-boxed flex-1" value={who} onChange={(e) => setWho(e.target.value)}>
               <option value="">Choose a friend…</option>

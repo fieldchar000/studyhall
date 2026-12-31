@@ -20,7 +20,7 @@ function PartnerPlans({ person, name }: { person: Person; name: string }): React
   const [sharing, refresh] = useBoardSharing()
   return (
     <div className="flex flex-col gap-4">
-      <SharedBoardCard sharing={sharing} refresh={refresh} partnerName={name} />
+      <SharedBoardCard sharing={sharing} refresh={refresh} />
       <PlansPanel person={person} sharing={sharing} />
     </div>
   )

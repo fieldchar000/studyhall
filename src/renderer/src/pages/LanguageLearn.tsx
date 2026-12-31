@@ -488,7 +488,7 @@ function Practice({
             )
           })}
         </div>
-        <p className="text-xs text-muted">Each answer earns 💎 in Pixel Quest. Keys 1–4 answer, Enter goes on.</p>
+        <p className="text-xs text-muted">Keys 1–4 answer, Enter goes on.</p>
       </div>
     )
   }

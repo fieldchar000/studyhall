@@ -1,4 +1,3 @@
-import type { GameData, SummonResult } from './game'
 
 // Types shared by the main process, preload and the React UI.
 
@@ -356,29 +355,10 @@ export interface InboxItem extends BaseRow {
   converted_to_id: string | null
 }
 
+/** Saves from Pixel Quest, which was removed: kept (and synced) so nothing is lost, but never read. */
 export interface GameRow extends BaseRow {
   currency: number
-  state: string // JSON GameData
-}
-
-/** Things the player can do in Pixel Quest (all checked in the main process). */
-export type GameAction =
-  | { type: 'tick'; taps: number }
-  | { type: 'summon'; count: 1 | 10; free?: boolean; ticket?: boolean }
-  | { type: 'level'; hero: string; n: number }
-  | { type: 'star'; hero: string }
-  | { type: 'party'; party: string[] }
-  | { type: 'boss'; taps: number; elapsed: number }
-  | { type: 'autoBoss'; on: boolean }
-  | { type: 'rebirth' }
-  | { type: 'dismissAway' }
-
-export interface GameResult {
-  data: GameData
-  summon?: SummonResult[]
-  boss?: { win: boolean; gems: number }
-  relics?: number
-  error?: string
+  state: string
 }
 
 /** A document picked for import (old .doc/.ppt already converted to .docx/.pptx). */
@@ -1069,7 +1049,6 @@ export interface Prefs {
   launchAtLogin: boolean
   notifyDeadlines: boolean
   notifyTimer: boolean
-  notifyMessages: boolean
   quickCaptureShortcut: string // Electron accelerator, '' = off
   spotifyLinks: SpotifyLink[]
   syncAllFiles?: boolean // upload every course file (so they open on your phone too)
@@ -1235,14 +1214,9 @@ export interface Api {
     docxToHtml(data: Uint8Array): Promise<string>
     docxToText(data: Uint8Array): Promise<string>
   }
-  game: {
-    /** Current game state (fights up to now first). */
-    get(): Promise<GameResult>
-    act(action: GameAction): Promise<GameResult>
-  }
   /** A row changed in another window (e.g. quick capture). */
   onDbChanged(cb: (table: string) => void): () => void
-  /** Account, sync, friends, servers (Phase 5). */
+  /** Account, sync and sharing. */
   cloud: CloudApi
   lan: {
     status(): Promise<{ sharing: boolean; addresses: string[]; port: number | null }>
@@ -1354,6 +1328,19 @@ export interface Api {
     insights(): Promise<{ insights: string[]; subscriptions: { name: string; amount: number; next: string }[]; savings: string[] }>
   }
   /** Active recall (main/recallQuiz.ts, recallMake.ts): short quizzes from your modules' weeks. */
+  /** (PC only) the Claude chat beside what you're studying (main/studyChat.ts) */
+  chat: {
+    /** tag: marks this answer's pieces in onText */
+    ask(tag: string, id: string | null, question: string, context: import('../main/studyChat').ChatContext): Promise<import('../main/studyChat').ChatThread>
+    refresher(tag: string, context: import('../main/studyChat').ChatContext): Promise<string>
+    weekRefresher(weekId: string): Promise<{ title: string; moduleId: string; text: string } | null>
+    /** recall questions from a piece of text; how many were made */
+    quiz(text: string, title: string, moduleId: string): Promise<number>
+    threads(): Promise<{ id: string; title: string; at: number }[]>
+    thread(id: string): Promise<import('../main/studyChat').ChatThread | null>
+    remove(id: string): Promise<void>
+    onText(cb: (tag: string, text: string) => void): () => void
+  }
   recall: {
     overview(): Promise<import('../main/recallQuiz').RecallOverview>
     build(ask: import('../main/recallQuiz').QuizAsk): Promise<import('../main/recallQuiz').RecallQ[]>
@@ -1368,6 +1355,10 @@ export interface Api {
     fileNow(): Promise<number>
     /** The quiz Nova asked for (once), or null */
     take(): Promise<import('../main/recallQuiz').QuizAsk | null>
+    /** When this phone asks quick quizzes on its own, and the next few times (phoneQuiz.ts) */
+    phone(patch?: Partial<import('../main/phoneQuiz').PhoneQuizSettings>): Promise<{ settings: import('../main/phoneQuiz').PhoneQuizSettings; next: import('../main/phoneQuiz').PhoneNudge[] }>
+    /** (phone only) a sample reminder in a few seconds; says what happened */
+    phoneTest(): Promise<string>
     /** Nova asked for a quiz while the page is open */
     onStart(cb: () => void): () => void
   }

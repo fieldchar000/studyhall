@@ -14,6 +14,8 @@ export type Route =
   | { name: 'modules' }
   | { name: 'materials' }
   | { name: 'recall' }
+  | { name: 'guides' }
+  | { name: 'guide'; id: string }
   | { name: 'people'; id?: string }
   | { name: 'partner' }
   | { name: 'module'; id: string; tab?: 'weeks' | 'assessments' | 'tasks' | 'notes' | 'stats' }
@@ -36,7 +38,6 @@ export type Route =
   | { name: 'bauer' }
   | { name: 'nova' }
   | { name: 'novahome' }
-  | { name: 'game' }
   | { name: 'languages' }
   | { name: 'language'; id: string }
   | { name: 'habits' }
@@ -51,8 +52,6 @@ export type Route =
   | { name: 'money' }
   | { name: 'paper'; id: string; timed?: boolean; tab?: 'paper' | 'questions' | 'attempts' }
   | { name: 'quiz'; paperId?: string; moduleId?: string; review?: boolean }
-  | { name: 'friends' }
-  | { name: 'servers'; serverId?: string; channelId?: string }
   | { name: 'focus' }
   | { name: 'settings' }
 
@@ -98,7 +97,7 @@ export function useRoute(): Route {
 }
 
 /** Pages that need no id: the tray, notifications and Bauer can open these by name. */
-export const SIMPLE_PAGES = ['focus', 'home', 'brain', 'tasks', 'inbox', 'politemall', 'servers', 'friends', 'money', 'people', 'partner', 'journal', 'review', 'trends', 'modules', 'materials', 'notes', 'timetable', 'flashcards', 'habits', 'stats', 'recall', 'exams', 'projects', 'library', 'mindmaps', 'grades', 'videos', 'settings', 'bauer', 'nova', 'novahome']
+export const SIMPLE_PAGES = ['focus', 'home', 'brain', 'tasks', 'inbox', 'politemall', 'money', 'people', 'partner', 'journal', 'review', 'trends', 'modules', 'materials', 'notes', 'timetable', 'flashcards', 'habits', 'stats', 'recall', 'guides', 'exams', 'projects', 'library', 'mindmaps', 'grades', 'videos', 'settings', 'bauer', 'nova', 'novahome']
 
 // The tray menu and notifications can ask for a page.
 api.app.onNavigate((page) => {

@@ -1,7 +1,7 @@
 // UI side of cloud features: live account/sync status and "something changed" events.
 
 import { useSyncExternalStore } from 'react'
-import type { CloudStatus, DeepLink } from '@shared/cloud'
+import type { CloudStatus } from '@shared/cloud'
 import { api, notifyChanged } from './data'
 
 let status: CloudStatus | null = null
@@ -24,38 +24,6 @@ export function useCloud(): CloudStatus | null {
     },
     () => status
   )
-}
-
-// A studyhall://invite/CODE link opened the app.
-let pendingInvite: string | null = null
-const inviteListeners = new Set<() => void>()
-api.cloud.onDeepLink((link: DeepLink) => {
-  pendingInvite = link.code
-  inviteListeners.forEach((l) => l())
-})
-export function usePendingInvite(): [string | null, () => void] {
-  const code = useSyncExternalStore(
-    (l) => {
-      inviteListeners.add(l)
-      return () => inviteListeners.delete(l)
-    },
-    () => pendingInvite
-  )
-  return [
-    code,
-    () => {
-      pendingInvite = null
-      inviteListeners.forEach((l) => l())
-    }
-  ]
-}
-
-export async function copy(text: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch {
-    /* clipboard blocked: the text is visible to copy by hand */
-  }
 }
 
 export const timeAgo = (iso: string | null): string => {

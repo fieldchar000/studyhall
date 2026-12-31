@@ -10,6 +10,7 @@ import { docToHtml, docToNote } from '@/lib/importDoc'
 import { NOTE_EXTENSIONS } from '@/lib/noteSchema'
 import { navigate } from '@/lib/nav'
 import { fileSrc, isPhoneApp } from '@/lib/platform'
+import { setChatPlace, toggleChat } from '@/lib/studyChat'
 import { PdfPages } from './PdfPages'
 
 export const extOf = (fileName: string): string => /\.([a-z0-9]+)$/i.exec(fileName)?.[1]?.toLowerCase() ?? ''
@@ -105,6 +106,9 @@ export function MaterialViewer({ material: m, onClose }: { material: Material; o
     }
   }, [m.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The chat (Ctrl+J) knows which file is open: Claude reads its text itself, or what's shown when it can't.
+  useEffect(() => setChatPlace({ title: m.title, materialId: m.id, moduleId: m.module_id }), [m.id, m.title, m.module_id])
+
   const wantsReader = type.view === 'doc' && (!slides || slidePdf === 'none')
   useEffect(() => {
     if (!wantsReader) return
@@ -158,6 +162,11 @@ export function MaterialViewer({ material: m, onClose }: { material: Material; o
       {m.kind === 'pdf' && !isPhoneApp() && (
         <button className="rounded px-2.5 py-1 text-xs hover:bg-white/10" onClick={() => setPresent((p) => !p)} title="Show one page at a time, as large as fits (arrow keys to move)">
           <Icon name={present ? 'note' : 'play'} /> {present ? 'Scroll' : 'Present'}
+        </button>
+      )}
+      {!isPhoneApp() && (
+        <button className={full ? 'rounded px-2.5 py-1 text-xs hover:bg-white/10' : 'btn-ghost'} onClick={toggleChat} title="Ask Claude about this file (Ctrl+J)">
+          <Icon name="chat" /> Ask Claude
         </button>
       )}
       {!isPhoneApp() && (

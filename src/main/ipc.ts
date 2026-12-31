@@ -1,5 +1,6 @@
 // IPC handlers: the only way the UI can reach the database, files and network.
 
+import { phoneQuizHooks, phoneQuizSettings, planNudges, setPhoneQuizSettings, type PhoneQuizSettings } from './phoneQuiz'
 import { buildQuiz, recallOverview, recallSettings, saveQuiz, setRecallSettings, takeQueuedQuiz, type QuizAsk, type QuizResult, type RecallSettings, type RecallSize, type RecallSource } from './recallQuiz'
 import { app, BrowserWindow, ipcMain, shell, type IpcMainInvokeEvent } from 'electron'
 import { create, get, getDb, getProfileId, list, restore, softDelete, update } from './db'
@@ -10,7 +11,6 @@ import { lookup, openSpotify } from './embeds'
 import { openSpotifyPlayer } from './spotify'
 import { checkForUpdates, installUpdate, updateState } from './updater'
 import { search } from './search'
-import { gameAct, getGame, reward } from './game'
 import { docxToHtml, docxToText, pickDocs, readDocs } from './docs'
 import { feedItems, feedStatus, fetchArticle, markRead, refreshFeeds, repoInfo, seedDefaultFeeds, unreadCounts } from './feeds'
 import { registerCloudIpc } from './cloud/ipc'
@@ -27,7 +27,6 @@ import type {
   ClassOccurrence,
   TimetableSlot,
   Deadline,
-  GameAction,
   MaterialPlace,
   Mode,
   Prefs,
@@ -122,23 +121,10 @@ export function registerIpc(trustedOrigins: string[], deps: IpcDeps): void {
   handle('db:list', (_e, table: string, where?: Where, orderBy?: string) => list(table, where, orderBy))
   handle('db:get', (_e, table: string, id: string) => get(table, id))
   handle('db:create', (_e, table: string, values: Record<string, unknown>) => {
-    const row = create<Record<string, unknown>>(table, values)
-    // Pixel Quest gems for studying
-    if (table === 'habit_checks') reward('habit', 1)
-    if (table === 'language_logs') reward('language', Number(row.minutes) || 0)
-    if (table === 'paper_attempts' && row.kind === 'timed') reward('paper', 1)
-    if (table === 'lang_items' && Number(row.seen) > 0) reward('quiz', 1)
-    return row
+    return create<Record<string, unknown>>(table, values)
   })
   handle('db:update', (_e, table: string, id: string, patch: Record<string, unknown>) => {
-    const before = table === 'tasks' ? get<Task>('tasks', id) : null
-    const row = update<Record<string, unknown>>(table, id, patch)
-    if (table === 'tasks' && before && !before.completed_at && row.completed_at && before.owner_id === getProfileId()) reward('task', 1)
-    if (table === 'flashcards' && typeof patch.last_reviewed_at === 'string') reward('card', 1)
-    // Quiz questions and language drills: one answered question = gems
-    if (table === 'quiz_questions' && typeof patch.times_seen === 'number') reward('quiz', 1)
-    if (table === 'lang_items' && typeof patch.seen === 'number') reward('quiz', 1)
-    return row
+    return update<Record<string, unknown>>(table, id, patch)
   })
   handle('db:remove', (_e, table: string, id: string) => softDelete(table, id))
   handle('db:restore', (_e, table: string, id: string) => restore(table, id))
@@ -307,13 +293,15 @@ export function registerIpc(trustedOrigins: string[], deps: IpcDeps): void {
   handle('recall:build', (_e, ask: QuizAsk) => buildQuiz(ask && typeof ask === 'object' ? ask : {}))
   handle('recall:save', (_e, results: QuizResult[], o: { size: RecallSize; source: RecallSource; seconds: number }) => saveQuiz(Array.isArray(results) ? results : [], o))
   handle('recall:take', () => takeQueuedQuiz())
+  handle('recall:phone', (_e, patch?: Partial<PhoneQuizSettings>) => ({ settings: patch && typeof patch === 'object' ? setPhoneQuizSettings(patch) : phoneQuizSettings(), next: planNudges().slice(0, 4) }))
+  handle('recall:phoneTest', () => phoneQuizHooks.test())
   handle('recall:settings', (_e, patch?: Partial<RecallSettings>) => (patch && typeof patch === 'object' ? setRecallSettings(patch) : recallSettings()))
 
   // Device preferences
   handle('prefs:get', () => getPrefs())
   handle('prefs:set', (_e, patch: Record<string, unknown>) => {
     const clean: Partial<Prefs> = {}
-    for (const k of ['closeToTray', 'launchAtLogin', 'notifyDeadlines', 'notifyTimer', 'notifyMessages', 'syncAllFiles', 'oculusDei', 'lanShare', 'lanAutoFetch', 'voiceWake', 'notifyBudgets', 'notifyPeople', 'notifyCheckin', 'bauerConfirm', 'bauerTalk', 'bauerOrb', 'bauerOnlyWhenOpen', 'novaOffline', 'novaNoExtra', 'novaDrift', 'novaBrief', 'novaProactive', 'novaWalk', 'novaConnectors', 'novaShareStats', 'novaSounds', 'novaHideIdle', 'novaPages', 'novaRecord', 'novaDuck', 'politeTasks', 'politeNotify', 'novaAutoNotes'] as const) {
+    for (const k of ['closeToTray', 'launchAtLogin', 'notifyDeadlines', 'notifyTimer', 'syncAllFiles', 'oculusDei', 'lanShare', 'lanAutoFetch', 'voiceWake', 'notifyBudgets', 'notifyPeople', 'notifyCheckin', 'bauerConfirm', 'bauerTalk', 'bauerOrb', 'bauerOnlyWhenOpen', 'novaOffline', 'novaNoExtra', 'novaDrift', 'novaBrief', 'novaProactive', 'novaWalk', 'novaConnectors', 'novaShareStats', 'novaSounds', 'novaHideIdle', 'novaPages', 'novaRecord', 'novaDuck', 'politeTasks', 'politeNotify', 'novaAutoNotes'] as const) {
       if (k in patch) clean[k] = !!patch[k]
     }
     if (typeof patch.quickCaptureShortcut === 'string' && SHORTCUTS.includes(patch.quickCaptureShortcut)) {
@@ -403,10 +391,8 @@ export function registerIpc(trustedOrigins: string[], deps: IpcDeps): void {
   handle('docs:read', (_e, paths: string[]) => readDocs((Array.isArray(paths) ? paths : []).map(String)))
   handle('docs:docxHtml', (_e, data: Uint8Array) => docxToHtml(data))
   handle('docs:docxText', (_e, data: Uint8Array) => docxToText(data))
-  handle('game:get', () => getGame())
-  handle('game:act', (_e, action: GameAction) => gameAct(action))
 
-  // Phase 5: account, sync, friends, servers, video rooms
+  // Account, sync and sharing
   registerCloudIpc(handle)
   deps.extra?.(handle)
 

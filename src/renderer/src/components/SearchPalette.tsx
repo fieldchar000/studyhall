@@ -50,6 +50,10 @@ const PAGES: { label: string; route: Route }[] = [
   { label: 'Tasks', route: { name: 'tasks' } },
   { label: 'Projects', route: { name: 'projects' } },
   { label: 'Modules', route: { name: 'modules' } },
+  { label: 'Active recall', route: { name: 'recall' } },
+  { label: 'Guides', route: { name: 'guides' } },
+  { label: 'Materials', route: { name: 'materials' } },
+  { label: 'Exam Prep', route: { name: 'exams' } },
   { label: 'Timetable', route: { name: 'timetable' } },
   { label: 'Notes', route: { name: 'notes' } },
   { label: 'Mindmaps', route: { name: 'mindmaps' } },
@@ -58,7 +62,6 @@ const PAGES: { label: string; route: Route }[] = [
   { label: 'Videos', route: { name: 'videos' } },
   { label: 'Inbox', route: { name: 'inbox' } },
   { label: 'Stats', route: { name: 'stats' } },
-  { label: 'Study Garden', route: { name: 'game' } },
   { label: 'Focus', route: { name: 'focus' } },
   { label: 'Clients', route: { name: 'clients' } },
   { label: 'Settings', route: { name: 'settings' } }

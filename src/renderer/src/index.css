@@ -257,94 +257,6 @@ button.card:hover {
   color: transparent;
 }
 
-/* Pixel Quest (the game keeps its own arcade look in light and dark mode) */
-.px {
-  font-family: 'Press Start 2P', ui-monospace, monospace;
-  -webkit-font-smoothing: none;
-}
-.px-box {
-  background: #1d1830;
-  color: #ede9fe;
-  box-shadow:
-    0 0 0 3px #0b0712,
-    inset 0 0 0 3px #3a3158;
-}
-.px-btn {
-  font-family: 'Press Start 2P', ui-monospace, monospace;
-  font-size: 10px;
-  line-height: 1.4;
-  padding: 9px 12px 8px;
-  color: #fff;
-  background: #5b5bd6;
-  box-shadow:
-    0 0 0 3px #0b0712,
-    inset -3px -3px 0 rgba(0, 0, 0, 0.35),
-    inset 3px 3px 0 rgba(255, 255, 255, 0.25);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.px-btn:hover:not(:disabled) {
-  filter: brightness(1.12);
-}
-.px-btn:active:not(:disabled) {
-  transform: translate(1px, 2px);
-  box-shadow:
-    0 0 0 3px #0b0712,
-    inset 3px 3px 0 rgba(0, 0, 0, 0.35);
-}
-.px-btn:disabled {
-  background: #4b4560;
-  color: #9a93b5;
-  cursor: not-allowed;
-}
-.px-tab {
-  font-family: 'Press Start 2P', ui-monospace, monospace;
-  font-size: 10px;
-  padding: 10px 12px 8px;
-  color: #a79fc7;
-}
-.px-tab[data-active='true'] {
-  color: #fff;
-  background: #3a3158;
-  box-shadow: inset 0 -3px 0 #fde047;
-}
-}
-
-@keyframes px-pop {
-  0% {
-    transform: scale(0.3) rotate(-8deg);
-    opacity: 0;
-  }
-  70% {
-    transform: scale(1.08) rotate(1deg);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1) rotate(0);
-  }
-}
-@keyframes px-shine {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 4px var(--glow)) brightness(1);
-  }
-  50% {
-    filter: drop-shadow(0 0 12px var(--glow)) brightness(1.25);
-  }
-}
-@keyframes px-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-@keyframes px-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* Slim scrollbars that suit both themes */
@@ -1682,3 +1594,473 @@ body:has(.space-shell)::before { display: none; }
 .pick { border-radius: 999px; border: 1px solid var(--color-line); padding: 4px 12px; font-size: 12.5px; color: var(--color-muted); }
 .pick:hover { color: var(--color-ink); }
 .pick.on { border-color: transparent; background: var(--color-accent); color: var(--color-on-accent); }
+
+/* ---------- Depth (v0.86): thick glass, keys that press, wells you type in ----------
+   One light, from the top left: top edges catch it, bottom edges fall into shade, everything casts a shadow.
+   :root.deep is set by lib/appearance.ts (main window only; Settings → Appearance → Depth turns it off).
+   lib/depth/tilt.ts moves cards and sets --mx/--my (where the light is). */
+:root.deep {
+  --edge-hi: rgb(205 220 255 / 0.22);
+  --edge-lo: rgb(0 0 0 / 0.55);
+  --slab: rgb(20 28 58 / 0.95);
+}
+:root.deep .card,
+:root.deep .glass:not(.dock-act):not(.dock-cmd) {
+  border-color: rgb(150 175 240 / 0.12);
+  border-top-color: var(--edge-hi);
+  border-left-color: rgb(190 208 255 / 0.15);
+  background:
+    radial-gradient(340px circle at var(--mx, -60%) var(--my, -60%), rgb(175 198 255 / 0.13), transparent 70%),
+    linear-gradient(155deg, rgb(40 53 97 / 0.52), rgb(14 19 40 / 0.6) 42%, rgb(8 11 25 / 0.66));
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 -1px 0 var(--edge-lo),
+    0 3px 0 -1px var(--slab),
+    0 4px 0 -1px rgb(130 155 220 / 0.14),
+    0 10px 18px -8px rgb(0 0 0 / 0.65),
+    0 34px 48px -28px rgb(0 0 0 / 0.95);
+}
+:root.deep button.card:hover {
+  border-color: rgb(170 192 250 / 0.26);
+  border-top-color: rgb(225 235 255 / 0.4);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -1px 0 var(--edge-lo),
+    0 4px 0 -1px var(--slab),
+    0 5px 0 -1px rgb(130 155 220 / 0.2),
+    0 18px 26px -10px rgb(0 0 0 / 0.7),
+    0 44px 56px -30px rgb(0 0 0 / 0.95);
+}
+:root.deep .card.leaning {
+  will-change: transform;
+  transition: none;
+}
+/* A card inside a card is a lower step, not another slab */
+:root.deep .card .card {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 2px 0 -1px var(--slab),
+    0 8px 14px -8px rgb(0 0 0 / 0.6);
+}
+:root.deep [data-modal] {
+  background: rgb(1 2 8 / 0.66);
+}
+:root.deep [data-modal] > .card {
+  background: linear-gradient(160deg, rgb(32 43 82 / 0.96), rgb(12 16 34 / 0.97) 45%, rgb(8 11 25 / 0.98));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 5px 0 -1px var(--slab),
+    0 6px 0 -1px rgb(130 155 220 / 0.2),
+    0 60px 90px -30px rgb(0 0 0 / 0.95);
+}
+
+/* Buttons are keys: a lit top, a visible side, and they go down when pressed */
+:root.deep .btn,
+:root.deep .dock-act {
+  border: 1px solid rgb(150 175 240 / 0.16);
+  border-top-color: var(--edge-hi);
+  background: linear-gradient(180deg, rgb(58 74 126 / 0.55), rgb(24 32 62 / 0.62));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 2px 0 rgb(14 20 44),
+    0 3px 0 rgb(120 145 210 / 0.16),
+    0 9px 14px -7px rgb(0 0 0 / 0.75);
+  transition:
+    transform 0.09s ease-out,
+    box-shadow 0.09s ease-out,
+    background-color 0.15s;
+}
+:root.deep .btn-primary,
+:root.deep .dock-main {
+  border: 1px solid #fff;
+  color: #0a1130;
+  background: linear-gradient(180deg, #ffffff, #cfdcfb);
+  box-shadow:
+    inset 0 -1px 0 rgb(70 95 165 / 0.35),
+    0 3px 0 #7c93cb,
+    0 4px 0 rgb(10 16 38 / 0.8),
+    0 13px 18px -8px rgb(0 0 0 / 0.75);
+  transition:
+    transform 0.09s ease-out,
+    box-shadow 0.09s ease-out;
+}
+:root.deep :is(.btn, .btn-primary, .dock-act):hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+:root.deep :is(.btn, .dock-act):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.45),
+    0 0 0 rgb(14 20 44),
+    0 2px 4px -2px rgb(0 0 0 / 0.7);
+}
+:root.deep :is(.btn-primary, .dock-main):active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 5px rgb(60 85 150 / 0.45),
+    0 0 0 #7c93cb,
+    0 2px 4px -2px rgb(0 0 0 / 0.7);
+}
+:root.deep .btn-ghost:active:not(:disabled) {
+  transform: translateY(1px);
+}
+:root.deep .chip {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 2px 3px -1px rgb(0 0 0 / 0.5);
+}
+
+/* Places you type in, bars and tracks are cut into the glass */
+:root.deep .field-boxed,
+:root.deep .dock-cmd,
+:root.deep .space-search,
+:root.deep .nova-home-input {
+  border-color: rgb(140 165 230 / 0.13);
+  border-bottom-color: rgb(190 208 255 / 0.2);
+  background-color: rgb(2 4 13 / 0.5);
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.7),
+    inset 0 -1px 0 rgb(255 255 255 / 0.04);
+}
+:root.deep .field-boxed:focus {
+  border-color: rgb(169 196 255 / 0.6);
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.7),
+    0 0 0 3px rgb(126 166 255 / 0.16);
+}
+:root.deep main .rounded-full.bg-line,
+:root.deep :is(.nova-bar, .nova-meter, .nova-seg) {
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.75),
+    0 1px 0 rgb(255 255 255 / 0.05);
+}
+:root.deep .nova-seg button[aria-pressed='true'],
+:root.deep .pick.on {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 2px 5px -1px rgb(0 0 0 / 0.7);
+}
+
+/* Calendar blocks sit on the grid */
+:root.deep .fc .fc-timegrid-event,
+:root.deep .fc .fc-daygrid-block-event {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -2px 0 rgb(0 0 0 / 0.28),
+    0 6px 10px -5px rgb(0 0 0 / 0.85) !important;
+}
+
+/* The menu: a slab standing in front of the page */
+@media (min-width: 768px) {
+  :root.deep .app-shell > .spine {
+    z-index: 5;
+    background: linear-gradient(100deg, rgb(24 33 66 / 0.62), rgb(6 9 21 / 0.72) 70%) !important;
+    border-color: rgb(165 188 245 / 0.2) !important;
+    box-shadow:
+      inset -1px 0 0 rgb(0 0 0 / 0.5),
+      3px 0 0 -1px rgb(16 23 48 / 0.95),
+      4px 0 0 -1px rgb(130 155 220 / 0.12),
+      22px 0 40px -14px rgb(0 0 0 / 0.8);
+  }
+}
+:root.deep .spine nav button {
+  transition:
+    transform 0.16s ease-out,
+    background-color 0.15s,
+    color 0.15s;
+}
+:root.deep .spine nav button.bg-panel {
+  background: linear-gradient(180deg, rgb(74 95 158 / 0.55), rgb(33 44 84 / 0.6));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 2px 0 rgb(10 15 34),
+    0 9px 14px -7px rgb(0 0 0 / 0.85);
+}
+:root.deep .spine nav button:active {
+  transform: translateY(1px);
+}
+/* The logo is a lit sphere with a ring */
+:root.deep .logo-orb {
+  position: relative;
+  border-radius: 50%;
+  color: #f3f7ff;
+  text-shadow: 0 1px 2px rgb(3 8 28 / 0.9);
+  background: radial-gradient(circle at 32% 26%, #d5e3ff 0 5%, #7fa4f5 22%, #2b53b8 50%, #0c1d55 78%, #060e2e);
+  box-shadow:
+    inset -4px -5px 9px rgb(2 5 20 / 0.75),
+    inset 2px 2px 4px rgb(255 255 255 / 0.25),
+    0 8px 12px -5px rgb(0 0 0 / 0.9) !important;
+}
+:root.deep .logo-orb::after {
+  content: '';
+  position: absolute;
+  inset: 26% -20%;
+  border-radius: 50%;
+  border: 1.5px solid rgb(196 214 255 / 0.75);
+  border-top-color: transparent;
+  transform: rotate(-16deg);
+}
+:root.deep main :is(h1, .font-display) {
+  text-shadow:
+    0 1px 0 rgb(120 145 210 / 0.4),
+    0 6px 14px rgb(0 0 0 / 0.55);
+}
+
+/* Dialogs come forward from the back (the wide file viewer measures itself, so it just fades) */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-depth='full'] [data-modal] {
+    animation: depth-dim 0.18s ease-out;
+  }
+  :root[data-depth='full'] [data-modal] > .card:not(.max-w-6xl) {
+    animation: depth-in 0.26s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+}
+@keyframes depth-dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes depth-in {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translateY(16px) translateZ(-150px) rotateX(7deg);
+  }
+}
+@media (max-width: 767px) {
+  :root.deep [data-modal] > .card {
+    animation: none;
+  }
+}
+/* Blur is the dear part: see-through panels stacked on a phone get none */
+@media (hover: none) {
+  :root.deep .card .card {
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- The menu as a window (lib/menu.ts): slides in from the left edge ---------- */
+@media (min-width: 768px) {
+  .app-shell.space-shell > aside.spine.menu-float {
+    position: fixed;
+    z-index: 55;
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: 248px;
+    border: 1px solid rgb(165 188 245 / 0.18) !important;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(150deg, rgb(24 33 66 / 0.93), rgb(7 10 23 / 0.95) 65%) !important;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 30px 70px -20px rgb(0 0 0 / 0.95);
+    transform: translateX(calc(-100% - 24px));
+    visibility: hidden;
+    transition:
+      transform 0.24s cubic-bezier(0.2, 0.8, 0.25, 1),
+      visibility 0s 0.24s;
+  }
+  .app-shell.space-shell > aside.spine.menu-float.menu-open {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+}
+.menu-edge {
+  position: fixed;
+  z-index: 54;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  display: grid;
+  place-items: center start;
+}
+.menu-edge span {
+  width: 4px;
+  height: 56px;
+  margin-left: 4px;
+  border-radius: 4px;
+  background: rgb(190 208 255 / 0.38);
+  transition:
+    height 0.18s,
+    background-color 0.18s;
+}
+.menu-edge:hover span,
+.menu-edge:focus-visible span {
+  height: 88px;
+  background: rgb(210 223 255 / 0.8);
+}
+.menu-aside {
+  position: fixed;
+  z-index: 40;
+  left: 20px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 220px;
+}
+.menu-aside > button {
+  backdrop-filter: blur(14px);
+}
+.menu-pin {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--color-muted);
+}
+.menu-pin:hover,
+.menu-pin[aria-pressed='true'] {
+  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.07);
+}
+
+/* ---------- The chat beside your work (components/StudyChat.tsx) ---------- */
+.study-chat {
+  position: relative;
+  z-index: 62; /* (over an open file, which fills the window) */
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: min(400px, 40vw);
+  border-left: 1px solid rgb(165 188 245 / 0.16);
+  background: linear-gradient(200deg, rgb(20 28 58 / 0.97), rgb(7 10 23 / 0.98) 60%);
+  color: var(--color-ink);
+  font-size: 14px;
+}
+.study-chat > header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 46px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid rgb(165 188 245 / 0.1);
+}
+.study-chat > header button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--color-muted);
+}
+.study-chat > header button:hover {
+  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.07);
+}
+.study-chat-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+}
+.chat-me {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px 14px;
+  background: rgb(74 98 168 / 0.45);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-claude {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.chat-md > * + * {
+  margin-top: 0.6em;
+}
+.chat-md ul {
+  list-style: disc;
+  padding-left: 1.2em;
+}
+.chat-md ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.chat-md li + li {
+  margin-top: 0.25em;
+}
+.chat-md :is(h1, h2, h3) {
+  font-size: 1.05em;
+  font-weight: 650;
+}
+.chat-md table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.93em;
+}
+.chat-md :is(td, th) {
+  border: 1px solid rgb(165 188 245 / 0.18);
+  padding: 4px 8px;
+  text-align: left;
+}
+.study-chat > footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid rgb(165 188 245 / 0.1);
+}
+.study-chat textarea {
+  width: 100%;
+  resize: none;
+  border-radius: 12px;
+  border: 1px solid rgb(165 188 245 / 0.16);
+  background: rgb(2 4 13 / 0.5);
+  padding: 9px 12px;
+  outline: none;
+}
+.study-chat textarea:focus {
+  border-color: rgb(169 196 255 / 0.6);
+}
+.chat-quote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-left: 2px solid rgb(169 196 255 / 0.6);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.ask-chip {
+  position: fixed;
+  z-index: 64;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid rgb(165 188 245 / 0.3);
+  border-radius: 10px;
+  background: rgb(16 23 48 / 0.97);
+  color: #eef1fb;
+  font-size: 13px;
+  box-shadow: 0 12px 26px -8px rgb(0 0 0 / 0.8);
+}
+.ask-chip button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+}
+.ask-chip button + button {
+  border-left: 1px solid rgb(165 188 245 / 0.18);
+}
+.ask-chip button:hover {
+  background: rgb(255 255 255 / 0.09);
+}
+/* An open file makes room for the chat */
+.chat-open [data-modal] {
+  right: min(400px, 40vw);
+}

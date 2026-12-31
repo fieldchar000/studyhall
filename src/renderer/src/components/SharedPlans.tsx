@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react'
 import type { Friend, ShareRow } from '@shared/cloud'
 import { api } from '@/lib/data'
 import { useCloud } from '@/lib/cloud'
-import { navigate } from '@/lib/nav'
 import { Icon } from './ui'
 
 export interface BoardSharing {
@@ -39,7 +38,7 @@ export function useBoardSharing(): [BoardSharing, () => void] {
   return [state, () => setTick((n) => n + 1)]
 }
 
-export function SharedBoardCard({ sharing, refresh, partnerName }: { sharing: BoardSharing; refresh: () => void; partnerName: string }): React.JSX.Element {
+export function SharedBoardCard({ sharing, refresh }: { sharing: BoardSharing; refresh: () => void }): React.JSX.Element {
   const cloud = useCloud()
   const [friends, setFriends] = useState<Friend[] | null>(null)
   const [pick, setPick] = useState('')
@@ -49,17 +48,8 @@ export function SharedBoardCard({ sharing, refresh, partnerName }: { sharing: Bo
     if (cloud?.signedIn) void api.cloud.friends().then(setFriends).catch(() => setFriends([]))
   }, [cloud?.signedIn])
 
-  if (!cloud?.configured) return <></>
-  if (!cloud.signedIn)
-    return (
-      <div className="card flex items-center gap-3 p-4 text-sm">
-        <Icon name="users" />
-        <span className="flex-1">Plan together: sign in, add {partnerName} as a friend, and you can both see and edit this board.</span>
-        <button className="btn" onClick={() => navigate({ name: 'settings' })}>
-          Sign in
-        </button>
-      </div>
-    )
+  // Only for people you already share with or connected with before (the Friends page is gone).
+  if (!cloud?.signedIn || (!sharing.outgoing.length && !sharing.incoming.length && !friends?.length)) return <></>
 
   const sharedWith = sharing.outgoing
   const from = sharing.incoming
@@ -114,13 +104,6 @@ export function SharedBoardCard({ sharing, refresh, partnerName }: { sharing: Bo
             </li>
           ))}
         </ul>
-      ) : friends && friends.length === 0 ? (
-        <p className="text-muted">
-          Add {partnerName} as a friend first (Friends → invite link), then share this board with them.{' '}
-          <button className="text-accent underline" onClick={() => navigate({ name: 'friends' })}>
-            Open Friends
-          </button>
-        </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-muted">Share this board with</span>

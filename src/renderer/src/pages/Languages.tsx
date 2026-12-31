@@ -711,7 +711,7 @@ function Vocab({ l, s }: { l: Language; s: LangStats }): React.JSX.Element {
           <Icon name="plus" /> Add
         </button>
       </form>
-      <p className="text-xs text-muted">Add words you meet in real content. Each becomes a spaced-repetition flashcard (+1 💎 per review in Pixel Quest).</p>
+      <p className="text-xs text-muted">Add words you meet in real content. Each becomes a spaced-repetition flashcard.</p>
     </section>
   )
 }

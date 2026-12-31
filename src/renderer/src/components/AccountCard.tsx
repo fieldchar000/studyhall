@@ -2,10 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { api, notifyChanged, useLive } from '@/lib/data'
-import { timeAgo, useCloud, usePendingInvite } from '@/lib/cloud'
-import { navigate } from '@/lib/nav'
+import { timeAgo, useCloud } from '@/lib/cloud'
 import { formatBytes } from '@/lib/dates'
-import { Icon } from './ui'
 
 export function AccountCard(): React.JSX.Element {
   const c = useCloud()
@@ -14,23 +12,14 @@ export function AccountCard(): React.JSX.Element {
 }
 
 function SignedOut(): React.JSX.Element {
-  const [invite, clearInvite] = usePendingInvite()
-  const [tab, setTab] = useState<'in' | 'up'>(invite ? 'up' : 'in')
+  const [tab, setTab] = useState<'in' | 'up'>('in')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [displayName, setDisplayName] = useState('')
-  const [code, setCode] = useState(invite ?? '')
+  const [code, setCode] = useState('')
   const [inviteInfo, setInviteInfo] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    if (invite) {
-      setTab('up')
-      setCode(invite)
-      clearInvite()
-    }
-  }, [invite]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Show who invited you as soon as a code is entered.
   useEffect(() => {
@@ -39,7 +28,7 @@ function SignedOut(): React.JSX.Element {
       void api.cloud
         .checkInvite(code)
         .then((i) =>
-          setInviteInfo(i.valid ? (i.kind === 'server' ? `Invite to the server “${i.server}”` : i.inviter ? `Invite from ${i.inviter}` : 'Valid invite') : '✗ Invalid or used-up code')
+          setInviteInfo(i.valid ? (i.inviter ? `Invite from ${i.inviter}` : 'Valid invite') : '✗ Invalid or used-up code')
         )
         .catch(() => setInviteInfo(null))
     }, 400)
@@ -65,7 +54,7 @@ function SignedOut(): React.JSX.Element {
       <div>
         <h2 className="font-semibold">Account &amp; sync</h2>
         <p className="text-sm text-muted">
-          Optional. Sign in to back up and sync across your PCs, and to use Friends and Servers. Everything keeps working offline either way.
+          Optional. Sign in to back up and sync across your PCs and phone. Everything keeps working offline either way.
         </p>
       </div>
       <div className="inline-flex gap-1 self-start rounded-lg bg-line/50 p-1">
@@ -89,7 +78,7 @@ function SignedOut(): React.JSX.Element {
       >
         {tab === 'up' && (
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-xs text-muted">Invite code (from a friend's invite link)</span>
+            <span className="text-xs text-muted">Invite code</span>
             <input className="field-boxed font-mono uppercase" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. 3F9A0C7B21" />
             {inviteInfo && <span className={`text-xs ${inviteInfo.startsWith('✗') ? 'text-danger' : 'text-ok'}`}>{inviteInfo}</span>}
           </label>
@@ -100,7 +89,7 @@ function SignedOut(): React.JSX.Element {
         </label>
         {tab === 'up' && (
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-xs text-muted">Display name (what friends see)</span>
+            <span className="text-xs text-muted">Display name</span>
             <input className="field-boxed" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={40} />
           </label>
         )}
@@ -142,9 +131,6 @@ function SignedIn(): React.JSX.Element {
           <div className="font-semibold">{c.displayName}</div>
           <div className="text-sm text-muted">@{c.username}</div>
         </div>
-        <button className="btn" onClick={() => navigate({ name: 'friends' })}>
-          <Icon name="clients" /> Invite friends
-        </button>
         <button className="btn-ghost" onClick={() => confirm('Sign out? Your data stays on this PC.') && void api.cloud.signOut()}>
           Sign out
         </button>
@@ -203,7 +189,7 @@ function AccountTools({ isAdmin, displayName }: { isAdmin: boolean; displayName:
   if (!open) {
     return (
       <button className="self-start text-xs text-accent underline" onClick={() => setOpen(true)}>
-        Change display name or password{isAdmin && ', reset a friend’s password'}
+        Change display name or password{isAdmin && ', reset someone’s password'}
       </button>
     )
   }
@@ -235,7 +221,7 @@ function AccountTools({ isAdmin, displayName }: { isAdmin: boolean; displayName:
       {isAdmin && (
         <div className="flex flex-col gap-1.5 rounded-lg bg-canvas p-3">
           <div className="text-xs text-muted">
-            <b>Admin:</b> a friend forgot their password? Set a temporary one, send it to them privately, and they change it in Settings.
+            <b>Admin:</b> someone forgot their password? Set a temporary one, send it to them privately, and they change it in Settings.
           </div>
           <div className="flex gap-2">
             <input className="field-boxed" value={who} onChange={(e) => setWho(e.target.value.toLowerCase())} placeholder="their username" />

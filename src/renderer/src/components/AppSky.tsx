@@ -10,6 +10,7 @@ import { isPhoneApp, isNarrow } from '@/lib/platform'
 import { Sky, type SkyKind } from '@/lib/sky/sky'
 import { createTask, openTask } from '@/lib/tasks'
 import { startBrief } from '@/lib/voice'
+import { toggleChat } from '@/lib/studyChat'
 import { openSearch } from './SearchPalette'
 import { Icon } from './ui'
 
@@ -62,7 +63,7 @@ export function PageDock(): React.JSX.Element | null {
   const mode = useMode()
   const [busy, setBusy] = useState(false)
   const name = useLive(['prefs'], () => api.prefs.get(), []).data?.novaName ?? 'Nova'
-  if (OWN_SKY.has(route.name) || route.name === 'focus') return null
+  if (OWN_SKY.has(route.name) || route.name === 'focus' || route.name === 'guide') return null
   const phone = isPhoneApp()
   const newTask = async (): Promise<void> => {
     if (busy) return
@@ -90,6 +91,11 @@ export function PageDock(): React.JSX.Element | null {
       <button className="dock-act glass max-sm:hidden" onClick={() => navigate({ name: 'focus' })}>
         <Icon name="focus" size={15} /> Focus
       </button>
+      {!phone && route.name !== 'politemall' && (
+        <button className="dock-act glass max-md:hidden" onClick={toggleChat} title="Chat with Claude about what’s on this page (Ctrl+J)">
+          <Icon name="chat" size={15} /> Ask Claude
+        </button>
+      )}
       {!phone && (
         <button className="dock-act glass max-md:hidden" onClick={() => void api.bauer.circle().catch(() => {})} title="Circle something on screen and ask Bauer (Ctrl+Alt+B)">
           <Icon name="target" size={15} /> Circle screen

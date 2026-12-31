@@ -100,10 +100,6 @@ const api: Api = {
     docxToHtml: (data) => ipcRenderer.invoke('docs:docxHtml', data),
     docxToText: (data) => ipcRenderer.invoke('docs:docxText', data)
   },
-  game: {
-    get: () => ipcRenderer.invoke('game:get'),
-    act: (action) => ipcRenderer.invoke('game:act', action)
-  },
   cloud: {
     status: () => ipcRenderer.invoke('cloud:status'),
     onStatus: (cb) => {
@@ -119,48 +115,16 @@ const api: Api = {
     setDisplayName: (n) => ipcRenderer.invoke('cloud:setDisplayName', n),
     syncNow: () => ipcRenderer.invoke('cloud:syncNow'),
     checkInvite: (code) => ipcRenderer.invoke('cloud:checkInvite', code),
-    createInvite: (o) => ipcRenderer.invoke('cloud:createInvite', o),
-    myInvites: () => ipcRenderer.invoke('cloud:myInvites'),
-    revokeInvite: (code) => ipcRenderer.invoke('cloud:revokeInvite', code),
-    redeem: (code) => ipcRenderer.invoke('cloud:redeem', code),
     friends: () => ipcRenderer.invoke('cloud:friends'),
-    removeFriend: (u) => ipcRenderer.invoke('cloud:removeFriend', u),
-    leaderboard: (since) => ipcRenderer.invoke('cloud:leaderboard', since),
     sharesFor: (t, id) => ipcRenderer.invoke('cloud:sharesFor', t, id),
     share: (t, id, u, perm) => ipcRenderer.invoke('cloud:share', t, id, u, perm),
     unshare: (sid) => ipcRenderer.invoke('cloud:unshare', sid),
     sharedWithMe: () => ipcRenderer.invoke('cloud:sharedWithMe'),
-    servers: () => ipcRenderer.invoke('cloud:servers'),
-    server: (id) => ipcRenderer.invoke('cloud:server', id),
-    createServer: (name) => ipcRenderer.invoke('cloud:createServer', name),
-    renameServer: (id, name) => ipcRenderer.invoke('cloud:renameServer', id, name),
-    deleteServer: (id) => ipcRenderer.invoke('cloud:deleteServer', id),
-    leaveServer: (id) => ipcRenderer.invoke('cloud:leaveServer', id),
-    kick: (s, u) => ipcRenderer.invoke('cloud:kick', s, u),
-    setRole: (s, u, r) => ipcRenderer.invoke('cloud:setRole', s, u, r),
-    createChannel: (s, n, k) => ipcRenderer.invoke('cloud:createChannel', s, n, k),
-    renameChannel: (c, n) => ipcRenderer.invoke('cloud:renameChannel', c, n),
-    deleteChannel: (c) => ipcRenderer.invoke('cloud:deleteChannel', c),
-    messages: (c, before) => ipcRenderer.invoke('cloud:messages', c, before),
-    send: (c, body) => ipcRenderer.invoke('cloud:send', c, body),
-    deleteMessage: (id) => ipcRenderer.invoke('cloud:deleteMessage', id),
-    markRead: (c) => ipcRenderer.invoke('cloud:markRead', c),
-    setMuted: (c, m) => ipcRenderer.invoke('cloud:setMuted', c, m),
-    sharedTimer: (c) => ipcRenderer.invoke('cloud:sharedTimer', c),
-    timerAction: (c, a, s) => ipcRenderer.invoke('cloud:timerAction', c, a, s),
-    recordSharedFocus: (m) => ipcRenderer.invoke('cloud:recordSharedFocus', m),
-    joinRoom: (c, title) => ipcRenderer.invoke('cloud:joinRoom', c, title),
-    roomParticipants: (c) => ipcRenderer.invoke('cloud:roomParticipants', c),
     storageUsed: () => ipcRenderer.invoke('cloud:storageUsed'),
     onEvent: (cb) => {
       const l = (_e: unknown, t: string): void => cb(String(t))
       ipcRenderer.on('cloud:event', l)
       return () => ipcRenderer.removeListener('cloud:event', l)
-    },
-    onDeepLink: (cb) => {
-      const l = (_e: unknown, link: Parameters<typeof cb>[0]): void => cb(link)
-      ipcRenderer.on('app:deeplink', l)
-      return () => ipcRenderer.removeListener('app:deeplink', l)
     }
   },
   onDbChanged: (cb) => {
@@ -278,6 +242,20 @@ const api: Api = {
     receipt: () => ipcRenderer.invoke('money:receipt'),
     insights: () => ipcRenderer.invoke('money:insights')
   },
+  chat: {
+    ask: (tag, id, question, context) => ipcRenderer.invoke('chat:ask', tag, id, question, context),
+    refresher: (tag, context) => ipcRenderer.invoke('chat:refresher', tag, context),
+    weekRefresher: (weekId) => ipcRenderer.invoke('chat:weekRefresher', weekId),
+    quiz: (text, title, moduleId) => ipcRenderer.invoke('chat:quiz', text, title, moduleId),
+    threads: () => ipcRenderer.invoke('chat:threads'),
+    thread: (id) => ipcRenderer.invoke('chat:thread', id),
+    remove: (id) => ipcRenderer.invoke('chat:delete', id),
+    onText: (cb) => {
+      const l = (_e: unknown, tag: string, text: string): void => cb(tag, text)
+      ipcRenderer.on('chat:text', l)
+      return () => ipcRenderer.removeListener('chat:text', l)
+    }
+  },
   recall: {
     overview: () => ipcRenderer.invoke('recall:overview'),
     build: (ask) => ipcRenderer.invoke('recall:build', ask),
@@ -288,6 +266,8 @@ const api: Api = {
     courses: (patch) => ipcRenderer.invoke('recall:courses', patch),
     fileNow: () => ipcRenderer.invoke('recall:fileNow'),
     take: () => ipcRenderer.invoke('recall:take'),
+    phone: (patch) => ipcRenderer.invoke('recall:phone', patch),
+    phoneTest: () => ipcRenderer.invoke('recall:phoneTest'),
     onStart: (cb) => {
       const l = (): void => cb()
       ipcRenderer.on('recall:start', l)

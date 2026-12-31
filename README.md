@@ -41,7 +41,7 @@ script-only sandbox with all network access blocked.
 Sync-ready: every table has UUID `id`, `created_at`, `updated_at`, `deleted_at` (soft delete) and
 `owner_id`; every local change is queued in `sync_outbox` for the Phase 5 cloud sync.
 
-## Cloud (Supabase) — optional sign-in, sync, friends, servers
+## Cloud (Supabase) — optional sign-in and sync (chat and servers left the app in v0.86; their tables stay)
 
 - `supabase/social.sql` — social tables, Row Level Security, sign-up trigger, RPC functions, storage
 - `supabase/personal.sql` — generated from `src/main/migrations.ts` (cloud copies of synced tables)

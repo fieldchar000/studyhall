@@ -6,7 +6,7 @@
 import { create, get, getSetting, list, setSetting, update } from './db'
 import { tickHabit } from './habitsAuto'
 
-export type RecallSize = 'short' | 'medium' | 'long'
+export type RecallSize = 'micro' | 'short' | 'medium' | 'long'
 export type RecallSource = 'both' | 'worksheet' | 'content'
 export type RecallQ = {
   id: string
@@ -24,7 +24,7 @@ export type RecallQ = {
   file: string
 }
 /** How many multiple-choice and short-answer questions each size has. */
-export const SIZES: Record<RecallSize, { mcq: number; saq: number }> = { short: { mcq: 5, saq: 1 }, medium: { mcq: 10, saq: 3 }, long: { mcq: 20, saq: 4 } }
+export const SIZES: Record<RecallSize, { mcq: number; saq: number }> = { micro: { mcq: 3, saq: 0 }, short: { mcq: 5, saq: 1 }, medium: { mcq: 10, saq: 3 }, long: { mcq: 20, saq: 4 } }
 /** What's kept about a recall paper (one per file a week's questions came from), in its notes. */
 export type RecallMeta = { recall: 1; week: number; source: 'worksheet' | 'content'; file: string; topicId?: number }
 
@@ -145,7 +145,8 @@ export function recallOverview(): RecallOverview {
   const last = attempts[0]
   return {
     modules: [...byMod.values()].sort((a, b) => a.name.localeCompare(b.name)),
-    doneToday: days.has(today()),
+    // (the day's recall: a full quiz, or three quick ones)
+    doneToday: attempts.filter((a) => a.date.slice(0, 10) === today()).reduce((n, a) => n + (a.notes.includes('"size":"micro"') ? 1 : 3), 0) >= 3,
     lastScore: last && last.score != null && last.max_score != null ? { score: last.score, max: last.max_score, date: last.date } : null,
     streak,
     settings: recallSettings()
@@ -155,10 +156,17 @@ export const recallDoneToday = (): boolean => recallOverview().doneToday
 
 // ---------- Making a quiz ----------
 
-export type QuizAsk = { size?: RecallSize; source?: RecallSource; modules?: string[] | null; fromWeek?: number | null; toWeek?: number | null; weeks?: number[] | null; latest?: boolean }
+export type QuizAsk = { size?: RecallSize; source?: RecallSource; modules?: string[] | null; fromWeek?: number | null; toWeek?: number | null; weeks?: number[] | null; latest?: boolean; first?: string }
 /** A short quiz: the size's multiple-choice and short-answer questions, from the weeks and modules asked for. Due
- *  and missed questions first, then mostly the latest weeks (the newest week, the one before, then older ones). */
+ *  and missed questions first, then mostly the latest weeks (the newest week, the one before, then older ones). A
+ *  quick quiz always has its questions: too few in what was asked for, and it looks wider (all weeks, then all modules). */
 export function buildQuiz(ask: QuizAsk = {}): RecallQ[] {
+  const qs = pickQuiz(ask)
+  if (ask.size !== 'micro' || qs.length >= SIZES.micro.mcq) return qs
+  const wider = pickQuiz({ ...ask, latest: false, source: 'both' })
+  return wider.length >= SIZES.micro.mcq ? wider : pickQuiz({ size: 'micro', source: 'both', modules: [], first: ask.first })
+}
+function pickQuiz(ask: QuizAsk): RecallQ[] {
   const s = { ...recallSettings(), ...Object.fromEntries(Object.entries(ask).filter(([, v]) => v !== undefined)) } as RecallSettings & QuizAsk
   const ps = papers()
   const now = Date.now()
@@ -183,7 +191,8 @@ export function buildQuiz(ask: QuizAsk = {}): RecallQ[] {
   const pick = (kind: 'mcq' | 'saq', n: number): RecallQ[] => {
     const xs = pool
       .filter(({ r }) => r.kind === kind)
-      .sort((a, b) => score(b) - score(a))
+      .map((x) => ({ r: x.r, at: x.r.id === s.first ? 99 : score(x) })) // (first: the question shown in the reminder)
+      .sort((a, b) => b.at - a.at)
       .map(({ r }) => r)
     // (no more than half from one file, so a quiz mixes things)
     const out: RecallQ[] = []

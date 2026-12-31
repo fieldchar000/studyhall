@@ -12,6 +12,8 @@ import { ModuleDetailPage } from './pages/ModuleDetail'
 import { ModulesPage } from './pages/Modules'
 import { MaterialsPage } from './pages/Materials'
 import { RecallPage } from './pages/Recall'
+import { GuidePage, GuidesPage } from './pages/Guides'
+import { StudyChat } from './components/StudyChat'
 import { ProjectDetailPage } from './pages/ProjectDetail'
 import { ProjectsPage } from './pages/Projects'
 import { SettingsPage } from './pages/Settings'
@@ -25,7 +27,6 @@ import { InboxPage } from './pages/Inbox'
 import { PoliteMallPage } from './pages/PoliteMall'
 import { VideoPage, VideosPage } from './pages/Videos'
 import { StatsPage } from './pages/Stats'
-import { GamePage } from './pages/Game'
 import { LanguageDetailPage, LanguagesPage } from './pages/Languages'
 import { HabitsPage } from './pages/Habits'
 import { ExamsPage, PaperPage, QuizPage } from './pages/Exams'
@@ -46,11 +47,9 @@ import { CodexPage } from './pages/dev/Codex'
 import { ForecastsPage } from './pages/dev/Forecasts'
 import { DevKitUnlock } from './components/DevKitUnlock'
 import { SearchPalette } from './components/SearchPalette'
-import { FriendsPage } from './pages/Friends'
-import { ServersPage } from './pages/Servers'
-import { InviteLinkHandler } from './components/InviteLinkHandler'
 import { VoiceOverlay } from './components/VoiceOverlay'
 import { AppSky, PageDock } from './components/AppSky'
+import { startTilt } from './lib/depth/tilt'
 import { isPhoneApp } from './lib/platform'
 import { readNewFiles } from './lib/brain'
 
@@ -70,6 +69,7 @@ export function App(): React.JSX.Element {
     window.addEventListener('studyhall:back', onBack)
     return () => window.removeEventListener('studyhall:back', onBack)
   }, [route.name])
+  useEffect(startTilt, []) // cards lean towards the mouse (Settings → Appearance → Depth)
   // The Brain reads new course files in the background (on the PC): a few minutes after starting, then every half
   // hour, so what PoliteMall files into your modules joins it without opening the Brain first.
   useEffect(() => {
@@ -107,6 +107,8 @@ export function App(): React.JSX.Element {
         {route.name === 'modules' && <ModulesPage />}
         {route.name === 'materials' && <MaterialsPage />}
         {route.name === 'recall' && <RecallPage />}
+        {route.name === 'guides' && <GuidesPage />}
+        {route.name === 'guide' && <GuidePage key={route.id} id={route.id} />}
         {route.name === 'module' && <ModuleDetailPage key={route.id} id={route.id} tab={route.tab} />}
         {route.name === 'clients' && <ClientsPage />}
         {route.name === 'client' && <ClientDetailPage key={route.id} id={route.id} />}
@@ -127,7 +129,6 @@ export function App(): React.JSX.Element {
         {route.name === 'bauer' && <BauerLogPage />}
         {route.name === 'nova' && <NovaPage />}
         {route.name === 'novahome' && <NovaHomePage />}
-        {route.name === 'game' && <GamePage />}
         {route.name === 'languages' && <LanguagesPage />}
         {route.name === 'language' && <LanguageDetailPage key={route.id} id={route.id} />}
         {route.name === 'habits' && <HabitsPage />}
@@ -144,15 +145,13 @@ export function App(): React.JSX.Element {
         {route.name === 'forecasts' && <ForecastsPage />}
         {route.name === 'paper' && <PaperPage key={route.id + String(route.timed)} id={route.id} timed={route.timed} tab={route.tab} />}
         {route.name === 'quiz' && <QuizPage key={JSON.stringify(route)} paperId={route.paperId} moduleId={route.moduleId} review={route.review} />}
-        {route.name === 'friends' && <FriendsPage />}
-        {route.name === 'servers' && <ServersPage key={route.serverId ?? ''} serverId={route.serverId} channelId={route.channelId} />}
         {route.name === 'focus' && <FocusPage />}
         {route.name === 'settings' && <SettingsPage />}
         </div>
       </main>
+      <StudyChat />
       <TaskDrawer />
       <SearchPalette />
-      <InviteLinkHandler />
       <DevKitUnlock />
       {isPhoneApp() && <VoiceOverlay />}
     </div>

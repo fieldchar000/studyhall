@@ -4,7 +4,6 @@
 
 import { tickHabit } from './habitsAuto'
 import { create, get, getProfileId, getSetting, setSetting, softDelete, update } from './db'
-import { reward } from './game'
 import type { FocusSession, Profile, TimerContext, TimerPhase, TimerSettings, TimerState } from '@shared/types'
 
 const DEFAULT_SETTINGS: TimerSettings = {
@@ -20,7 +19,7 @@ const DEFAULT_SETTINGS: TimerSettings = {
 interface InternalState extends TimerState {
   focusedMs: number
   segmentStart: number | null
-  creditedMin?: number // whole focused minutes already saved to the session + game
+  creditedMin?: number // whole focused minutes already saved to the session
 }
 
 type Listener = (state: TimerState, remainingMs: number, changed: boolean) => void
@@ -64,8 +63,8 @@ function focusedNow(t = Date.now()): number {
   return state.focusedMs + (state.phase === 'focus' && state.running && state.segmentStart ? t - state.segmentStart : 0)
 }
 
-/** Save the session's focused time so far (every minute, on pause) so Stats and the
- *  game see it straight away, not only when the session ends. */
+/** Save the session's focused time so far (every minute, on pause) so Stats
+ *  see it straight away, not only when the session ends. */
 function checkpoint(t = Date.now()): void {
   if (!state.sessionId) return
   const ms = focusedNow(t)
@@ -73,7 +72,6 @@ function checkpoint(t = Date.now()): void {
   const whole = Math.floor(ms / 60_000)
   const credited = state.creditedMin ?? 0
   if (whole > credited) {
-    reward('focus', whole - credited) // game gems
     state.creditedMin = whole
     setSetting('timer_state', state)
   }
@@ -182,10 +180,6 @@ function finishSession(completed: boolean, endT: number): void {
       focused_seconds: Math.round(state.focusedMs / 1000),
       completed: completed ? 1 : 0
     })
-    const left = Math.floor(state.focusedMs / 60_000) - (state.creditedMin ?? 0)
-    if (left > 0) reward('focus', left) // game gems for minutes not yet credited
-    // A finished session of 15+ minutes earns a summon ticket
-    if (completed && state.focusedMs >= 15 * 60_000) reward('session', 1)
     if (completed && state.focusedMs >= 15 * 60_000) tickHabit('focus') // (a focus habit ticks itself)
   }
   state.sessionId = null

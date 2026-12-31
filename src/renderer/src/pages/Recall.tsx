@@ -10,7 +10,7 @@ import { isPhoneApp } from '@/lib/platform'
 
 type Grade = 'got' | 'partly' | 'missed'
 type Answered = { q: RecallQ; grade: Grade; given: string; feedback?: string }
-const SIZE_LABEL: Record<RecallSize, string> = { short: 'Short · 5 + 1', medium: 'Medium · 10 + 3', long: 'Long · 20 + 4' }
+const SIZE_LABEL: Record<RecallSize, string> = { micro: 'Quick · 3', short: 'Short · 5 + 1', medium: 'Medium · 10 + 3', long: 'Long · 20 + 4' }
 const SOURCE_LABEL: Record<RecallSource, string> = { both: 'Worksheets + content', worksheet: 'Worksheets only', content: 'Content only' }
 type WeekMode = 'all' | 'latest' | 'upto'
 
@@ -65,7 +65,17 @@ export function RecallPage(): React.JSX.Element {
     setQuiz({ qs, started: Date.now() })
   }
 
-  if (quiz) return <QuizRun key={quiz.started} qs={quiz.qs} started={quiz.started} size={sz} source={src} onClose={() => setQuiz(null)} />
+  /** Three questions, about a minute (the same quiz the phone's reminders open). */
+  const quick = async (): Promise<void> => {
+    const qs = await api.recall.build({ size: 'micro', modules: chosen })
+    setSize('micro')
+    setQuiz({ qs, started: Date.now() })
+  }
+  const close = (): void => {
+    setQuiz(null)
+    if (size === 'micro') setSize(null) // (a quick one doesn't change the size of the daily quiz)
+  }
+  if (quiz) return <QuizRun key={quiz.started} qs={quiz.qs} started={quiz.started} size={sz} source={src} onClose={close} onMore={() => void quick()} />
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5 px-6 py-7">
@@ -85,7 +95,7 @@ export function RecallPage(): React.JSX.Element {
 
       <section className="card p-5">
         <h2 className="mb-3 font-semibold">New quiz</h2>
-        <Choice label="Size" value={sz} options={(['short', 'medium', 'long'] as RecallSize[]).map((v) => [v, SIZE_LABEL[v]])} onChange={(v) => (setSize(v), pick({ size: v }))} />
+        <Choice label="Size" value={sz} options={(['micro', 'short', 'medium', 'long'] as RecallSize[]).map((v) => [v, SIZE_LABEL[v]])} onChange={(v) => (setSize(v), pick({ size: v }))} />
         <Choice
           label="Questions from"
           value={src}
@@ -141,12 +151,19 @@ export function RecallPage(): React.JSX.Element {
           <button className="btn-primary" disabled={!ready} onClick={() => void start()}>
             <Icon name="play" /> Start quiz
           </button>
+          {sz !== 'micro' && (
+            <button className="btn" disabled={!ready} onClick={() => void quick()} title="3 questions, about a minute">
+              Quick 3
+            </button>
+          )}
           <span className="text-[12.5px] text-muted">
             {ready ? `${ready} questions ready` : 'No questions yet: Nova makes them from your weeks’ files in the background.'}
             {ov?.lastScore ? ` · last time ${ov.lastScore.score}/${ov.lastScore.max}` : ''}
           </span>
         </div>
       </section>
+
+      {phone && <PhoneReminders modules={(ov?.modules ?? []).map((m) => ({ id: m.id, name: m.name }))} />}
 
       <section className="card p-5">
         <h2 className="mb-2 font-semibold">Your weeks</h2>
@@ -184,6 +201,79 @@ export function RecallPage(): React.JSX.Element {
   )
 }
 
+const when = (iso: string): string => {
+  const d = new Date(iso)
+  const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5)
+  const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  return days === 0 ? `today ${t}` : days === 1 ? `tomorrow ${t}` : `${d.toLocaleDateString([], { weekday: 'short' })} ${t}`
+}
+/** (Phone) when it asks you quick quizzes on its own, even with the app closed and the laptop off. */
+function PhoneReminders({ modules }: { modules: { id: string; name: string }[] }): React.JSX.Element | null {
+  const { data, reload } = useLive(['quiz_questions', 'timetable_slots', 'paper_attempts'], () => api.recall.phone(), [])
+  const [said, setSaid] = useState('')
+  if (!data) return null
+  const s = data.settings
+  const set = (patch: Partial<typeof s>): void => void api.recall.phone(patch).then(reload)
+  const tick = (label: string, on: boolean, change: (v: boolean) => void, hint?: string): React.JSX.Element => (
+    <label className="flex items-start gap-3 py-1.5 text-sm">
+      <input type="checkbox" className="mt-1" checked={on} onChange={(e) => change(e.target.checked)} />
+      <span>
+        {label}
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </span>
+    </label>
+  )
+  return (
+    <section className="card p-5">
+      <h2 className="mb-1 font-semibold">Quiz me on this phone</h2>
+      <p className="mb-2 text-[12.5px] text-muted">Three questions, about a minute each time. They come with Studyhall closed and your laptop off.</p>
+      {tick('Quiz reminders', s.on, (on) => set({ on }))}
+      {s.on && (
+        <>
+          {tick('Right after each class', s.afterClass, (afterClass) => set({ afterClass }), 'Uses your timetable, or calendar events named after the module')}
+          {tick('Daily recall at 9:30 pm', s.daily, (daily) => set({ daily }), 'Only when the day’s isn’t done')}
+          <div className="flex flex-wrap items-center gap-2 py-2 text-sm">
+            <span className="text-muted">A quick one every</span>
+            {[2, 3, 4].map((h) => (
+              <button key={h} className={`pick ${s.every === h ? 'on' : ''}`} onClick={() => set({ every: h })}>
+                {h} hours
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 py-2 text-sm">
+            <span className="text-muted">Between</span>
+            <input type="time" className="field-boxed w-auto py-1" value={s.from} onChange={(e) => e.target.value && set({ from: e.target.value })} aria-label="From" />
+            <span className="text-muted">and</span>
+            <input type="time" className="field-boxed w-auto py-1" value={s.to} onChange={(e) => e.target.value && set({ to: e.target.value })} aria-label="To" />
+          </div>
+          {modules.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 py-2 text-sm">
+              <span className="text-muted">Ask about</span>
+              {modules.map((m) => {
+                const on = !s.skip.includes(m.id)
+                return (
+                  <button key={m.id} className={`pick ${on ? 'on' : ''}`} onClick={() => set({ skip: on ? [...s.skip, m.id] : s.skip.filter((x) => x !== m.id) })}>
+                    {m.name}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          <p className="mt-2 text-[12.5px] text-muted">
+            {data.next.length ? `Next: ${data.next.map((n) => `${when(n.at)}${n.kind === 'class' ? ' (after class)' : ''}`).join(', ')}` : 'Nothing planned yet: it starts once your modules have questions.'}
+          </p>
+          <div className="mt-2 flex items-center gap-3">
+            <button className="btn" onClick={() => void api.recall.phoneTest().then(setSaid)}>
+              Send me a test
+            </button>
+            {said && <span className="text-[12.5px] text-muted">{said}</span>}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
 function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }): React.JSX.Element {
   return (
     <div className="flex flex-wrap items-center gap-2 py-2">
@@ -198,7 +288,7 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
 }
 
 /** The quiz: one question at a time, marked as you go, then your score and what to look at again. */
-function QuizRun({ qs, started, size, source, onClose }: { qs: RecallQ[]; started: number; size: RecallSize; source: RecallSource; onClose: () => void }): React.JSX.Element {
+function QuizRun({ qs, started, size, source, onClose, onMore }: { qs: RecallQ[]; started: number; size: RecallSize; source: RecallSource; onClose: () => void; onMore: () => void }): React.JSX.Element {
   const phone = isPhoneApp()
   const [i, setI] = useState(0)
   const [done, setDone] = useState<Answered[]>([])
@@ -258,9 +348,16 @@ function QuizRun({ qs, started, size, source, onClose }: { qs: RecallQ[]; starte
             </li>
           ))}
         </ul>
-        <button className="btn-primary self-start" onClick={onClose}>
-          Done
-        </button>
+        <div className="flex gap-2">
+          <button className="btn-primary" onClick={onClose}>
+            Done
+          </button>
+          {size === 'micro' && (
+            <button className="btn" onClick={onMore}>
+              3 more
+            </button>
+          )}
+        </div>
       </div>
     )
 

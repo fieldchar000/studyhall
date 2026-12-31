@@ -17,11 +17,11 @@ import type { AiMessage, AiPurpose, ClaudeActivity, ClaudeStatus, NovaEffort, Pr
 import { getSetting, setSetting } from './db'
 import { getPrefs } from './prefs'
 
-// The Claude Code build that matches the SDK in package.json (@anthropic-ai/claude-agent-sdk 0.3.317).
-const PKG_VERSION = '0.3.317'
+// The Claude Code build that matches the SDK in package.json (@anthropic-ai/claude-agent-sdk 0.3.358).
+const PKG_VERSION = '0.3.358'
 const TARBALL = `https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk-win32-x64/-/claude-agent-sdk-win32-x64-${PKG_VERSION}.tgz`
-const INTEGRITY = 'sha512-BPxd/DV67LOmPFcq9zrxvs0siTejMGuZDI4sisjFNTssl/Qqma26BXGdHejQlqJqksuzurx+MPq4Jxtzx5UIZw=='
-const SIZE_MB = 150
+const INTEGRITY = 'sha512-IXK+3dLxMf/0QEeUo6G8C/It/QGZaaobxDOsBXQkE5xJ3L/e2ZwGPnjDtF4Sow9keeev/kuwEoFsGox7NfZtrw=='
+const SIZE_MB = 169
 
 const DIR = (): string => join(app.getPath('userData'), 'nova')
 const EXE = (): string => join(DIR(), 'claude', PKG_VERSION, 'claude.exe')
@@ -29,7 +29,7 @@ const CONFIG = (): string => join(DIR(), 'claude-config')
 const WORK = (): string => join(DIR(), 'work') // an empty folder, so Claude Code never reads a project
 
 export type ModelKey = 'haiku' | 'sonnet' | 'opus'
-const MODEL_ID: Record<ModelKey, string> = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' }
+const MODEL_ID: Record<ModelKey, string> = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-6', opus: 'claude-opus-5-6' }
 
 const exists = async (p: string): Promise<boolean> => !!(await stat(p).catch(() => null))
 // Privacy: no claude.ai connectors (your linked apps), no auto-updates, and (unless you choose to

@@ -11,6 +11,7 @@ import { create, get, list, update } from './db'
 import { ensureLocalFile } from './cloud/sync'
 import type { ExamPaper, Material, MaterialCategory, MaterialKind, MaterialPlace, Module, PaperKind, Photo, PickedDoc, Week } from '@shared/types'
 import { readDocs } from './docs'
+import { withBridge } from './guideBridge'
 import { getPrefs } from './prefs'
 
 const dataDir = (): string => app.getPath('userData')
@@ -309,5 +310,7 @@ export async function serveMaterial(request: Request): Promise<Response> {
     'x-content-type-options': 'nosniff'
   }
   if (m.kind === 'html') headers['content-security-policy'] = HTML_CSP
+  // (a guide opened beside the chat: with the little script that says what you're reading, guideBridge.ts)
+  if (m.kind === 'html' && new URL(request.url).searchParams.has('guide')) return new Response(withBridge(await file.text()), { headers })
   return new Response(file.body, { headers })
 }

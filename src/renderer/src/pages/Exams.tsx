@@ -487,7 +487,6 @@ function TimedSitting({ p, scheme, startedAt, onDone }: { p: ExamPaper; scheme?:
             <button className="btn-primary justify-center" onClick={() => void saveAttempt()}>
               Save attempt
             </button>
-            <p className="text-[11px] text-muted">Finishing a timed paper earns 💎 50 in Pixel Quest.</p>
           </aside>
         )}
       </div>
@@ -979,7 +978,6 @@ function QuizSummary({
           Done
         </button>
       </div>
-      <p className="text-xs text-muted">Every question answered earns 💎 in Pixel Quest.</p>
     </div>
   )
 }

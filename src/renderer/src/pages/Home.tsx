@@ -497,7 +497,7 @@ function CalendarView(): React.JSX.Element {
         start: e.start_at,
         end: e.end_at,
         allDay: !!e.all_day,
-        backgroundColor: e.color ?? undefined,
+        backgroundColor: e.color ?? '#7aa2ff', // (no colour of its own: the calendar's blue)
         classNames: e.task_status === 'done' ? ['opacity-60'] : [],
         editable: true,
         extendedProps: { kind: 'local' }

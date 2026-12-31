@@ -11,9 +11,9 @@ import tailwindcss from '@tailwindcss/vite'
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }
 const shim = (f: string): string => resolve('src/mobile/shims', f)
 
-/** PC-only modules of src/main swapped for phone versions (updater, Spotify player, video windows). */
+/** PC-only modules of src/main swapped for phone versions (updater, Spotify player). */
 function phoneOverrides(): Plugin {
-  const OVERRIDDEN = /^\.{1,2}\/(updater|spotify|video|oculus|lanshare|slides)$/
+  const OVERRIDDEN = /^\.{1,2}\/(updater|spotify|oculus|lanshare|slides)$/
   return {
     name: 'studyhall-phone-overrides',
     enforce: 'pre',

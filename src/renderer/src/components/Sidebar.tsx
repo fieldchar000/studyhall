@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { openMenu, pinMenu, toggleMenu, useMenu } from '@/lib/menu'
 import type { Mode } from '@shared/types'
 import { api, useLive } from '@/lib/data'
 import { navigate, useRoute, type Route } from '@/lib/nav'
@@ -7,10 +8,9 @@ import { fmtClock, PHASE_LABEL, useRemaining, useTimerState } from '@/lib/timer'
 import { setModeAccent } from '@/lib/appearance'
 import { openSearch } from './SearchPalette'
 import { startBrief } from '@/lib/voice'
-import { useCloud } from '@/lib/cloud'
 import { UpdateBanner } from './UpdateBanner'
 import { Icon, SaveIndicator } from './ui'
-import { isPhoneApp, setDrawer, useDrawer } from '@/lib/platform'
+import { isPhoneApp, setDrawer, useDrawer, useNarrow } from '@/lib/platform'
 import { usePrefs } from '@/lib/prefs'
 
 interface NavItem {
@@ -51,6 +51,7 @@ const groups: { title?: string; items: NavItem[] }[] = [
       { label: 'Modules', icon: 'modules', route: { name: 'modules' }, match: ['modules', 'module'], modes: ['study'] },
       { label: 'Materials', icon: 'materials', route: { name: 'materials' }, match: ['materials'], modes: ['study'] },
       { label: 'Active recall', icon: 'recall', route: { name: 'recall' }, match: ['recall'], modes: ['study'] },
+      { label: 'Guides', icon: 'book', route: { name: 'guides' }, match: ['guides', 'guide'], modes: ['study'] },
       projects('Projects', ['study']),
       { label: 'Exam Prep', icon: 'exam', route: { name: 'exams' }, match: ['exams', 'paper', 'quiz'], modes: ['study'] },
       { label: 'Timetable', icon: 'calendar', route: { name: 'timetable' }, match: ['timetable'], modes: ['study'] },
@@ -83,18 +84,10 @@ const groups: { title?: string; items: NavItem[] }[] = [
     ]
   },
   {
-    title: 'Together',
-    items: [
-      { label: 'Friends', icon: 'users', route: { name: 'friends' }, match: ['friends'], modes: ALL },
-      { label: 'Servers', icon: 'chat', route: { name: 'servers' }, match: ['servers'], modes: ALL }
-    ]
-  },
-  {
     title: 'You',
     items: [
       { label: 'Weekly review', icon: 'calendar', route: { name: 'review' }, match: ['review'], modes: ALL },
       { label: 'Stats', icon: 'grades', route: { name: 'stats' }, match: ['stats'], modes: ALL },
-      { label: 'Pixel Quest', icon: 'game', route: { name: 'game' }, match: ['game'], modes: ALL },
       { label: 'Settings', icon: 'settings', route: { name: 'settings' }, match: ['settings'], modes: ALL }
     ]
   }
@@ -106,6 +99,8 @@ const MODE_PAGES: Partial<Record<Route['name'], Mode[]>> = {
   module: ['study'],
   materials: ['study'],
   recall: ['study'],
+  guides: ['study'],
+  guide: ['study'],
   people: ['life'],
   partner: ['life'],
   timetable: ['study'],
@@ -134,10 +129,7 @@ export function Sidebar(): React.JSX.Element {
   const mode = useMode()
   const enabled = useEnabledModes()
   const inboxCount = useLive(['inbox_items'], async () => (await api.list('inbox_items', { processed_at: null })).length, []).data ?? 0
-  const cloud = useCloud()
-  const serverUnread =
-    useLive(['cloud:messages', 'cloud:server_members'], async () => (cloud?.signedIn ? (await api.cloud.servers().catch(() => [])).reduce((n, s) => n + s.unread, 0) : 0), [cloud?.signedIn]).data ?? 0
-  const badge = (label: string): number => (label === 'Inbox' ? inboxCount : label === 'Servers' ? serverUnread : 0)
+  const badge = (label: string): number => (label === 'Inbox' ? inboxCount : 0)
   const shown = MODES.filter((m) => enabled.includes(m.mode))
   const partnerLabel = useProfile()?.partner_label || 'Partner'
   // Oculus Dei sits beside the categories as its own tab (unlocked by typing OCULUSDEI).
@@ -165,11 +157,73 @@ export function Sidebar(): React.JSX.Element {
     else if (route.name === 'project') navigate({ name: 'projects' })
   }
 
+  // Hidden at the left edge until wanted (lib/menu.ts). Beside the page as before when pinned, and on PoliteMall,
+  // where the school's site is drawn over anything that floats.
+  const menu = useMenu()
+  const narrow = useNarrow()
+  const floats = !narrow && !menu.pinned && route.name !== 'politemall'
+  const open = floats && menu.open
+  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const arriving = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => openMenu(false), [route]) // a page picked: out of the way again
+  useEffect(() => {
+    const key = (e: KeyboardEvent): void => {
+      const typing = (e.target as Element | null)?.closest?.('[contenteditable="true"]') // (Ctrl+B is bold in a note)
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b' && !typing) {
+        e.preventDefault()
+        toggleMenu()
+      } else if (e.key === 'Escape') openMenu(false)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [])
+
   return (
-    <aside className="spine on-dark relative flex w-56 shrink-0 flex-col border-r" aria-label="Menu">
+    <>
+    {floats && (
+      <>
+        <button
+          className="menu-edge"
+          aria-label="Menu"
+          aria-expanded={open}
+          title="Menu (Ctrl+B)"
+          onClick={() => openMenu(true)}
+          onPointerEnter={() => (arriving.current = setTimeout(() => openMenu(true), 90))}
+          onPointerLeave={() => clearTimeout(arriving.current)}
+        >
+          <span />
+        </button>
+        {!open && (
+          <div className="menu-aside">
+            <UpdateBanner />
+            {route.name !== 'focus' && <MiniTimer />}
+          </div>
+        )}
+      </>
+    )}
+    <aside
+      className={`spine on-dark relative flex w-56 shrink-0 flex-col border-r ${floats ? 'menu-float' : ''} ${open ? 'menu-open' : ''}`}
+      aria-label="Menu"
+      inert={floats && !open}
+      onPointerEnter={() => clearTimeout(leaving.current)}
+      onPointerLeave={(e) => {
+        // (a finger or pen lifting isn't leaving)
+        if (floats && e.pointerType === 'mouse') leaving.current = setTimeout(() => openMenu(false), 350)
+      }}
+    >
+      {!narrow && (
+        <button
+          className="menu-pin"
+          aria-pressed={menu.pinned}
+          onClick={() => pinMenu(!menu.pinned)}
+          title={menu.pinned ? 'Hide the menu until you move to the left edge' : 'Keep the menu open beside the page'}
+        >
+          <Icon name="pin" size={15} weight={menu.pinned ? 'fill' : 'light'} />
+        </button>
+      )}
       <div className="flex items-center gap-3 px-4 pt-5 pb-4">
         <span
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-[20px] leading-none text-on-accent"
+          className="logo-orb flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-[20px] leading-none text-on-accent"
           style={{ fontFamily: 'var(--font-display)', fontWeight: 600, boxShadow: '0 0 0 2px var(--color-sidebar), 0 0 0 3px var(--color-brass)' }}
           aria-hidden
         >
@@ -281,6 +335,7 @@ export function Sidebar(): React.JSX.Element {
         <SaveIndicator />
       </div>
     </aside>
+    </>
   )
 }
 
