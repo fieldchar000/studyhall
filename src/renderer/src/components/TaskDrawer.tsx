@@ -258,6 +258,18 @@ function DrawerBody({ id }: { id: string }): React.JSX.Element | null {
         {!t.parent_task_id && <Subtasks parent={t} subtasks={subtasks} />}
 
         <div className="mt-auto flex items-center gap-2 border-t border-line pt-3">
+          {t.mode === 'study' && !t.parent_task_id && (
+            <button
+              className="btn"
+              onClick={() => {
+                if (!parseLabels(t).includes('Assignment')) void save({ labels: JSON.stringify([...parseLabels(t), 'Assignment']) })
+                openTask(null)
+                navigate({ name: 'assignments', id: t.id })
+              }}
+            >
+              <Icon name="checklist" /> {parseLabels(t).includes('Assignment') ? 'Open the plan' : 'Plan this assignment'}
+            </button>
+          )}
           <button className="btn" onClick={() => void focusOnIt()}>
             <Icon name="focus" /> Focus on this
           </button>

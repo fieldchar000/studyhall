@@ -2,7 +2,7 @@
 
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeTheme, Notification, protocol, screen, session, shell } from 'electron'
 import { readFile } from 'node:fs/promises'
-import { extname, join, normalize } from 'node:path'
+import { basename, extname, join, normalize } from 'node:path'
 import { closeDb, getDb, getSetting, onDbChange, openDb, setSetting, setWriteGuard } from './db'
 import { cloudStatus, currentUserId, onAccountChange, restoreSession } from './cloud/account'
 import { guardWrite, startLive, stopLive } from './cloud/social'
@@ -29,6 +29,8 @@ import { planRevision } from './examPlan'
 import { fileFromPoliteMall, recallCourses, setRecallCourses, type RecallCourses } from './politeFiling'
 import { askChat, chatThread, chatThreads, deleteChat, quizFrom, refresher, weekRefresher, type ChatContext } from './studyChat'
 import { makeStatus, markSaq, startRecallMaking } from './recallMake'
+import { assignHooks, assignInfo, assignStatus, checkDraft, planAssignment, startAssignments } from './assignments'
+import { docText } from './docText'
 import { recallHooks } from './recallQuiz'
 import { lastSpokeUp, startWatcher, watchHooks } from './watcher'
 import { checkLifeReminders } from './lifeReminders'
@@ -507,6 +509,17 @@ if (!app.requestSingleInstanceLock()) {
         handle('chat:threads', () => chatThreads())
         handle('chat:thread', (_e, id: string) => chatThread(String(id)))
         handle('chat:delete', (_e, id: string) => deleteChat(String(id)))
+        // Assignments: the plan, and comments on a draft (assignments.ts).
+        handle('assign:info', (_e, id: string) => ({ info: assignInfo(String(id)), working: assignStatus().working, failed: assignStatus().failed[String(id)] ?? '' }))
+        handle('assign:plan', (_e, id: string) => planAssignment(String(id)))
+        handle('assign:check', (_e, id: string, draft: string) => checkDraft(String(id), String(draft ?? ''), piece(`draft:${id}`)))
+        handle('assign:pickDraft', async () => {
+          const r = await dialog.showOpenDialog(mainWindow!, { title: 'Your draft', filters: [{ name: 'Word or PDF', extensions: ['docx', 'pdf'] }], properties: ['openFile'] })
+          if (r.canceled || !r.filePaths[0]) return null
+          const text = await docText(r.filePaths[0], 40_000)
+          if (!text.trim()) throw new Error('Couldn’t read any words in that file. If it’s open in Word, save it first.')
+          return { name: basename(r.filePaths[0]), text }
+        })
         handle('recall:courses', (_e, patch?: Partial<RecallCourses>) => (patch && typeof patch === 'object' ? setRecallCourses(patch) : recallCourses()))
         handle('recall:fileNow', () => fileFromPoliteMall())
         // GK's space: the 24-hour TL;DR, and YouTube channels and subreddits added as feeds (gkspace.ts).
@@ -869,6 +882,9 @@ if (!app.requestSingleInstanceLock()) {
       setInterval(() => void fileFromPoliteMall().catch(() => 0), 6 * 3600_000).unref()
     }
     startRecallMaking()
+    assignHooks.changed = () => mainWindow?.webContents.send('assign:changed')
+    assignHooks.notify = (title, body) => notify(title, body, 'assignments')
+    startAssignments()
     // Automated tests only: the diary, money, GK's space and revision plans, called directly.
     if (process.env.STUDYHALL_OFFSCREEN === '1') (globalThis as unknown as { __lifeTest: unknown }).__lifeTest = { readReceipt, spendingInsights, subscriptions, splitBill, savingsLines, tldr, addSource, planRevision, writeDiary, dayFacts, weekReflection }
     // GK's space: the TL;DR made each morning (and kept for the day), when GK's space is switched on.

@@ -1341,6 +1341,14 @@ export interface Api {
     remove(id: string): Promise<void>
     onText(cb: (tag: string, text: string) => void): () => void
   }
+  assign: {
+    info(id: string): Promise<{ info: import('../main/assignments').AssignInfo | null; working: string | null; failed: string }>
+    plan(id: string): Promise<void>
+    /** comments on a draft; pieces arrive on chat.onText, tagged draft:<id> */
+    check(id: string, draft: string): Promise<string>
+    pickDraft(): Promise<{ name: string; text: string } | null>
+    onChanged(cb: () => void): () => void
+  }
   recall: {
     overview(): Promise<import('../main/recallQuiz').RecallOverview>
     build(ask: import('../main/recallQuiz').QuizAsk): Promise<import('../main/recallQuiz').RecallQ[]>

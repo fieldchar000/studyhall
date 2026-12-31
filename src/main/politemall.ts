@@ -703,3 +703,62 @@ if (OFFSCREEN)
     text: schoolText,
     brief: schoolBrief
   }
+
+/** One assignment's brief, for planning it (assignments.ts): its instructions, how it's marked, the files attached to
+ *  it, and files in the course named like it. Read only. */
+export async function assignmentBrief(courseId: number, folderId: number, title: string): Promise<{ text: string; files: { name: string; path: string }[] }> {
+  const c = schoolData()?.courses.find((x) => x.id === courseId)
+  if (!c) return { text: '', files: [] }
+  const files: { name: string; path: string }[] = []
+  let text = ''
+  const vers = await get('/d2l/api/versions/')
+  const vl = (vers.ok ? (vers.json as { ProductCode: string; LatestVersion: string }[]) : []) ?? []
+  const v = (p: string, d: string): string => vl.find((x) => x.ProductCode === p)?.LatestVersion ?? d
+  const at = `/d2l/api/le/${v('le', '1.60')}/${courseId}/dropbox/folders/${folderId}`
+  let r = await get(at)
+  if (!r.ok && (r.status === 401 || r.status === 403) && (await resume(v('lp', '1.30')))) r = await get(at)
+  if (r.ok) {
+    const f = r.json as {
+      CustomInstructions?: { Text?: string; Html?: string } | null
+      Attachments?: { FileId: number; FileName: string; Size?: number }[] | null
+      Assessment?: { ScoreDenominator?: number | null; Rubrics?: { Name?: string; CriteriaGroups?: { Criteria?: { Name?: string }[] }[] }[] | null } | null
+    }
+    const marks = (f.Assessment?.Rubrics ?? []).map((x) => `${str(x.Name)}: ${(x.CriteriaGroups ?? []).flatMap((g) => (g.Criteria ?? []).map((k) => str(k.Name))).filter(Boolean).join('; ')}`)
+    text = [
+      str(f.CustomInstructions?.Text) || plain(str(f.CustomInstructions?.Html)),
+      f.Assessment?.ScoreDenominator ? `Marked out of ${f.Assessment.ScoreDenominator}.` : '',
+      marks.length ? `Rubric: ${marks.join('\n')}` : ''
+    ]
+      .filter(Boolean)
+      .join('\n\n')
+      .slice(0, 12_000)
+    const dir = join(tmpdir(), 'Studyhall PoliteMall', `assignment ${courseId} ${folderId}`)
+    for (const a of (f.Attachments ?? []).filter((x) => /\.(docx|pdf|pptx)$/i.test(x.FileName) && (x.Size ?? 0) < 30e6).slice(0, 3)) {
+      const got = await get(`${at}/attachments/${a.FileId}`, true)
+      if (!got.ok || !got.b64) continue
+      mkdirSync(dir, { recursive: true })
+      const path = join(dir, a.FileName.replace(/[\\/:*?"<>|]+/g, ' ').trim())
+      writeFileSync(path, Buffer.from(got.b64, 'base64'))
+      files.push({ name: a.FileName, path })
+    }
+  }
+  // Files in the course that look like its brief: they share its name's words, and say so ("brief", "rubric").
+  const words = (title.replace(/^[^:]+:/, '').toLowerCase().match(/[a-z0-9]{3,}/g) ?? []).filter((w) => !['the', 'and', 'for', 'submission', 'submit', 'upload'].includes(w))
+  const about = flat(c.modules)
+    .flatMap((x) => x.m.topics)
+    .filter((t) => t.kind !== 'Link' && /\.(docx|pdf|pptx)(\?|$)/i.test(t.url ?? ''))
+    .map((t) => {
+      const h = t.title.toLowerCase()
+      const kind = /\b(brief|rubric|guidelines?|instructions?|assignment|marking|template|requirements?)\b/.test(h) ? 2 : 0
+      const hit = words.filter((w) => h.includes(w)).length
+      return { t, s: kind && hit ? kind + hit : hit >= 2 ? hit : 0 }
+    })
+    .filter((x) => x.s >= 3)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 3)
+  for (const { t } of about) {
+    const got = await downloadTopic(c, t)
+    if ('path' in got) files.push({ name: t.title, path: got.path })
+  }
+  return { text, files }
+}

@@ -16,6 +16,7 @@ import { ExamCountdownPanel } from '@/components/RevisionPlanner'
 import { SpotifyPanel } from '@/components/SpotifyPanel'
 import { StarredStrip } from '@/components/Star'
 import { LifeTodayCard } from './Habits'
+import { AssignmentHomeCard } from './Assignments'
 import { BudgetAlerts, CheckinCard, OccasionsCard } from '@/components/LifeCards'
 import { buildBrain, readNewFiles, type Brain } from '@/lib/brain'
 import { GalaxyScene, type Cat } from '@/lib/galaxy/scene'
@@ -217,6 +218,7 @@ export function HomePage({ view, q }: { view: 'home' | 'brain'; q?: string }): R
             <StarredStrip title="Starred — keep handy" />
             <BudgetAlerts />
             <div className="columns-1 gap-5 md:columns-2 xl:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
+              {mode === 'study' && <AssignmentHomeCard />}
               {mode === 'study' && <RecallHomeCard />}
               {mode === 'life' && <LifeTodayCard />}
               <CheckinCard />

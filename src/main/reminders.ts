@@ -24,7 +24,8 @@ export function checkDeadlines(notify: (title: string, body: string) => void): v
     ...(db
       .prepare(
         `SELECT 'task' AS kind, id, title, due_at, NULL AS context FROM tasks
-         WHERE deleted_at IS NULL AND status != 'done' AND due_at > ? AND due_at <= ?`
+         WHERE deleted_at IS NULL AND status != 'done' AND due_at > ? AND due_at <= ?
+           AND NOT (parent_task_id IS NOT NULL AND labels LIKE '%"Step"%')`
       )
       .all(from, to) as unknown as Due[]),
     ...(db
@@ -57,7 +58,7 @@ export function checkDueNow(onDue: (title: string, dueAt: string) => void): void
   const db = getDb()
   const from = new Date(Date.now() - 10 * 60_000).toISOString()
   const rows = db
-    .prepare(`SELECT id, title, due_at FROM tasks WHERE deleted_at IS NULL AND status != 'done' AND due_at > ? AND due_at <= ?`)
+    .prepare(`SELECT id, title, due_at FROM tasks WHERE deleted_at IS NULL AND status != 'done' AND due_at > ? AND due_at <= ? AND NOT (parent_task_id IS NOT NULL AND labels LIKE '%"Step"%')`)
     .all(from, now()) as unknown as { id: string; title: string; due_at: string }[]
   const seen = db.prepare('SELECT 1 FROM notifications_sent WHERE key = ?')
   const mark = db.prepare('INSERT OR IGNORE INTO notifications_sent (key, sent_at) VALUES (?, ?)')

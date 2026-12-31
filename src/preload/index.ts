@@ -256,6 +256,17 @@ const api: Api = {
       return () => ipcRenderer.removeListener('chat:text', l)
     }
   },
+  assign: {
+    info: (id) => ipcRenderer.invoke('assign:info', id),
+    plan: (id) => ipcRenderer.invoke('assign:plan', id),
+    check: (id, draft) => ipcRenderer.invoke('assign:check', id, draft),
+    pickDraft: () => ipcRenderer.invoke('assign:pickDraft'),
+    onChanged: (cb) => {
+      const l = (): void => cb()
+      ipcRenderer.on('assign:changed', l)
+      return () => ipcRenderer.removeListener('assign:changed', l)
+    }
+  },
   recall: {
     overview: () => ipcRenderer.invoke('recall:overview'),
     build: (ask) => ipcRenderer.invoke('recall:build', ask),

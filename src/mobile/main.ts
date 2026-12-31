@@ -9,6 +9,7 @@ import { SYNC_TABLES } from '@shared/sync'
 import { get, onDbChange, openDb, setWriteGuard } from '../main/db'
 import { queueQuiz, type QuizAsk } from '../main/recallQuiz'
 import { phoneQuizHooks, planNudges, type PhoneNudge } from '../main/phoneQuiz'
+import { assignNudges } from '../main/assignShared'
 import { cloudStatus, currentUserId, onAccountChange, restoreSession } from '../main/cloud/account'
 import { guardWrite, startLive, stopLive } from '../main/cloud/social'
 import { configureSync, ensureLocalFile, fetchMissingFiles, requestSync } from '../main/cloud/sync'
@@ -76,10 +77,32 @@ const quizNote = (id: number, n: PhoneNudge): Parameters<typeof LocalNotificatio
   isExactNotification: false, // (a few minutes late is fine; exact would need a permission from Android's settings)
   extra: { page: 'recall', ask: n.ask }
 })
+// The same for assignments: four days before, the day of each step, and the evening before (ids 7300–7349).
+const WORK_ID = 7300
+let plannedWork = ''
+async function planWork(): Promise<void> {
+  try {
+    const plan = getPrefs().notifyDeadlines ? assignNudges() : []
+    const key = JSON.stringify(plan)
+    if (key === plannedWork) return
+    if (plan.length && !(await allowed())) return
+    const old = (await LocalNotifications.getPending()).notifications.filter((n) => n.id >= WORK_ID && n.id < WORK_ID + 50)
+    if (old.length) await LocalNotifications.cancel({ notifications: old.map((n) => ({ id: n.id })) })
+    if (plan.length) {
+      await LocalNotifications.createChannel({ id: 'work', name: 'Assignments', description: 'Four days before one is due, and the step for each day', importance: 4 })
+      await LocalNotifications.schedule({
+        notifications: plan.map((n, i) => ({ id: WORK_ID + i, title: n.title, body: n.body, largeBody: n.body, channelId: 'work', schedule: { at: new Date(n.at), allowWhileIdle: true }, isExactNotification: false, extra: { page: 'assignments' } }))
+      })
+    }
+    plannedWork = key
+  } catch (e) {
+    console.warn('Assignment reminders:', e)
+  }
+}
 /** Plan again shortly (many changes at once count as one). */
 function replan(): void {
   clearTimeout(planTimer)
-  planTimer = setTimeout(() => void planQuizzes(), 2500)
+  planTimer = setTimeout(() => void planQuizzes().then(planWork), 2500)
 }
 
 // A tapped reminder opens its page, and starts its quiz. (Tapped with the app closed: once the screen is up.)
@@ -121,7 +144,7 @@ function fileSrc(id: string): string {
 }
 
 /** Changes to these move the quiz reminders. */
-const PLAN_TABLES = new Set(['*', 'timetable_slots', 'events', 'modules', 'quiz_questions', 'paper_attempts'])
+const PLAN_TABLES = new Set(['*', 'timetable_slots', 'events', 'modules', 'quiz_questions', 'paper_attempts', 'tasks', 'notes'])
 
 export function startMain(): void {
   openDb()
