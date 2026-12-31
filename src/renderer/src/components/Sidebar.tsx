@@ -55,6 +55,7 @@ const groups: { title?: string; items: NavItem[] }[] = [
       { label: 'Guides', icon: 'book', route: { name: 'guides' }, match: ['guides', 'guide'], modes: ['study'] },
       projects('Projects', ['study']),
       { label: 'Exam Prep', icon: 'exam', route: { name: 'exams' }, match: ['exams', 'paper', 'quiz'], modes: ['study'] },
+      { label: 'Garden', icon: 'garden', route: { name: 'garden' }, match: ['garden'], modes: ['study'] },
       { label: 'Timetable', icon: 'calendar', route: { name: 'timetable' }, match: ['timetable'], modes: ['study'] },
       // Work
       { label: 'Clients', icon: 'clients', route: { name: 'clients' }, match: ['clients', 'client'], modes: ['work'] },
@@ -101,6 +102,7 @@ const MODE_PAGES: Partial<Record<Route['name'], Mode[]>> = {
   materials: ['study'],
   recall: ['study'],
   guides: ['study'],
+  garden: ['study'],
   assignments: ['study'],
   guide: ['study'],
   people: ['life'],

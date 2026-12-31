@@ -14,6 +14,7 @@ import { MaterialsPage } from './pages/Materials'
 import { RecallPage } from './pages/Recall'
 import { GuidePage, GuidesPage } from './pages/Guides'
 import { AssignmentsPage } from './pages/Assignments'
+import { GardenPage } from './pages/Garden'
 import { StudyChat } from './components/StudyChat'
 import { ProjectDetailPage } from './pages/ProjectDetail'
 import { ProjectsPage } from './pages/Projects'
@@ -109,6 +110,7 @@ export function App(): React.JSX.Element {
         {route.name === 'materials' && <MaterialsPage />}
         {route.name === 'recall' && <RecallPage />}
         {route.name === 'guides' && <GuidesPage />}
+        {route.name === 'garden' && <GardenPage />}
         {route.name === 'assignments' && <AssignmentsPage id={route.id} />}
         {route.name === 'guide' && <GuidePage key={route.id} id={route.id} />}
         {route.name === 'module' && <ModuleDetailPage key={route.id} id={route.id} tab={route.tab} />}

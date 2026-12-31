@@ -256,6 +256,15 @@ const api: Api = {
       return () => ipcRenderer.removeListener('chat:text', l)
     }
   },
+  garden: {
+    view: () => ipcRenderer.invoke('garden:view'),
+    visit: () => ipcRenderer.invoke('garden:visit'),
+    plant: () => ipcRenderer.invoke('garden:plant'),
+    team: (ids) => ipcRenderer.invoke('garden:team', ids),
+    grow: (id) => ipcRenderer.invoke('garden:grow', id),
+    start: (kind) => ipcRenderer.invoke('garden:start', kind),
+    finish: (id, won) => ipcRenderer.invoke('garden:finish', id, won)
+  },
   assign: {
     info: (id) => ipcRenderer.invoke('assign:info', id),
     plan: (id) => ipcRenderer.invoke('assign:plan', id),

@@ -52,6 +52,7 @@ const PAGES: { label: string; route: Route }[] = [
   { label: 'Modules', route: { name: 'modules' } },
   { label: 'Active recall', route: { name: 'recall' } },
   { label: 'Guides', route: { name: 'guides' } },
+  { label: 'Garden (game)', route: { name: 'garden' } },
   { label: 'Assignments', route: { name: 'assignments' } },
   { label: 'Materials', route: { name: 'materials' } },
   { label: 'Exam Prep', route: { name: 'exams' } },

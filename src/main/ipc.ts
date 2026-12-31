@@ -3,6 +3,7 @@
 import { phoneQuizHooks, phoneQuizSettings, planNudges, setPhoneQuizSettings, type PhoneQuizSettings } from './phoneQuiz'
 import { buildQuiz, recallOverview, recallSettings, saveQuiz, setRecallSettings, takeQueuedQuiz, type QuizAsk, type QuizResult, type RecallSettings, type RecallSize, type RecallSource } from './recallQuiz'
 import { app, BrowserWindow, ipcMain, shell, type IpcMainInvokeEvent } from 'electron'
+import { finishRun, gardenView, growPlant, plantSeed, setTeam, startRun, visitGarden } from './garden'
 import { create, get, getDb, getProfileId, list, restore, softDelete, update } from './db'
 import { importMaterials, importPapers, importPaths, openExternal, openPaperExternal, paperDoc, pickAndImport, pickMaterials, pickPapers, readMaterial, savePhoto, showInFolder } from './files'
 import { refreshSubscriptions } from './ics'
@@ -289,6 +290,14 @@ export function registerIpc(trustedOrigins: string[], deps: IpcDeps): void {
   })
 
   // Active recall (recallQuiz.ts): the same on the PC and the phone, from the synced question bank.
+  // The garden game (garden.ts): the same on the PC and the phone.
+  handle('garden:view', () => gardenView())
+  handle('garden:visit', () => visitGarden())
+  handle('garden:plant', () => plantSeed())
+  handle('garden:team', (_e, ids: string[]) => setTeam(Array.isArray(ids) ? ids : []))
+  handle('garden:grow', (_e, id: string) => growPlant(String(id)))
+  handle('garden:start', (_e, kind: string) => startRun(kind === 'exam' ? 'exam' : 'stage'))
+  handle('garden:finish', (_e, id: string, won: boolean) => finishRun(String(id), won === true))
   handle('recall:overview', () => recallOverview())
   handle('recall:build', (_e, ask: QuizAsk) => buildQuiz(ask && typeof ask === 'object' ? ask : {}))
   handle('recall:save', (_e, results: QuizResult[], o: { size: RecallSize; source: RecallSource; seconds: number }) => saveQuiz(Array.isArray(results) ? results : [], o))

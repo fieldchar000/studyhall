@@ -15,6 +15,7 @@ export type Route =
   | { name: 'materials' }
   | { name: 'recall' }
   | { name: 'guides' }
+  | { name: 'garden' }
   | { name: 'assignments'; id?: string }
   | { name: 'guide'; id: string }
   | { name: 'people'; id?: string }
@@ -98,7 +99,7 @@ export function useRoute(): Route {
 }
 
 /** Pages that need no id: the tray, notifications and Bauer can open these by name. */
-export const SIMPLE_PAGES = ['focus', 'home', 'brain', 'tasks', 'inbox', 'politemall', 'money', 'people', 'partner', 'journal', 'review', 'trends', 'modules', 'materials', 'notes', 'timetable', 'flashcards', 'habits', 'stats', 'recall', 'guides', 'assignments', 'exams', 'projects', 'library', 'mindmaps', 'grades', 'videos', 'settings', 'bauer', 'nova', 'novahome']
+export const SIMPLE_PAGES = ['focus', 'home', 'brain', 'tasks', 'inbox', 'politemall', 'money', 'people', 'partner', 'journal', 'review', 'trends', 'modules', 'materials', 'notes', 'timetable', 'flashcards', 'habits', 'stats', 'recall', 'guides', 'garden', 'assignments', 'exams', 'projects', 'library', 'mindmaps', 'grades', 'videos', 'settings', 'bauer', 'nova', 'novahome']
 
 // The tray menu and notifications can ask for a page.
 api.app.onNavigate((page) => {

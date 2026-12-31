@@ -4,8 +4,10 @@
 // you against the model answer on the phone. What you miss comes back sooner. (main/recallQuiz.ts)
 import { useEffect, useMemo, useState } from 'react'
 import type { RecallOverview, RecallQ, RecallSize, RecallSource } from '../../../main/recallQuiz'
+import { earned } from '@shared/garden'
 import { Icon } from '@/components/ui'
 import { api, useLive } from '@/lib/data'
+import { navigate } from '@/lib/nav'
 import { isPhoneApp } from '@/lib/platform'
 
 type Grade = 'got' | 'partly' | 'missed'
@@ -348,6 +350,7 @@ function QuizRun({ qs, started, size, source, onClose, onMore }: { qs: RecallQ[]
             </li>
           ))}
         </ul>
+        <Earned size={size} score={done.reduce((n, a) => n + (a.grade === 'got' ? 1 : a.grade === 'partly' ? 0.5 : 0), 0)} max={done.length} />
         <div className="flex gap-2">
           <button className="btn-primary" onClick={onClose}>
             Done
@@ -442,5 +445,18 @@ function QuizRun({ qs, started, size, source, onClose, onMore }: { qs: RecallQ[]
         )}
       </section>
     </div>
+  )
+}
+
+/** What the quiz earned in the garden game. */
+function Earned({ size, score, max }: { size: string; score: number; max: number }): React.JSX.Element | null {
+  const e = earned({ quizzes: [{ size, score, max }], focusMin: [] })
+  const bits = [e.runs && `${e.runs} run${e.runs > 1 ? 's' : ''}`, e.seeds && `${e.seeds} seed${e.seeds > 1 ? 's' : ''}`, e.light && `${e.light} light`].filter(Boolean)
+  if (!bits.length) return null
+  return (
+    <button className="self-start text-sm text-muted hover:text-ink" onClick={() => navigate({ name: 'garden' })}>
+      <Icon name="garden" size={15} className="mr-1.5 inline text-brass" />
+      For the garden: {bits.join(', ')}
+    </button>
   )
 }

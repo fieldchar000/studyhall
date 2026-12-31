@@ -355,7 +355,7 @@ export interface InboxItem extends BaseRow {
   converted_to_id: string | null
 }
 
-/** Saves from Pixel Quest, which was removed: kept (and synced) so nothing is lost, but never read. */
+/** The garden game's save, under "garden" (main/garden.ts). A Pixel Quest save beside it is kept but never read. */
 export interface GameRow extends BaseRow {
   currency: number
   state: string
@@ -1340,6 +1340,16 @@ export interface Api {
     thread(id: string): Promise<import('../main/studyChat').ChatThread | null>
     remove(id: string): Promise<void>
     onText(cb: (tag: string, text: string) => void): () => void
+  }
+  garden: {
+    view(): Promise<import('./garden').GardenView>
+    /** opening the page: what your plants found while you were away */
+    visit(): Promise<import('./garden').GardenView>
+    plant(): Promise<{ id: string; isNew: boolean; view: import('./garden').GardenView }>
+    team(ids: string[]): Promise<import('./garden').GardenView>
+    grow(id: string): Promise<import('./garden').GardenView>
+    start(kind: 'stage' | 'exam'): Promise<import('./garden').RunSetup>
+    finish(id: string, won: boolean): Promise<{ seeds: number; view: import('./garden').GardenView }>
   }
   assign: {
     info(id: string): Promise<{ info: import('../main/assignments').AssignInfo | null; working: string | null; failed: string }>

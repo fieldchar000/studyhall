@@ -2064,3 +2064,97 @@ body:has(.space-shell)::before { display: none; }
 .chat-open [data-modal] {
   right: min(400px, 40vw);
 }
+
+/* ---------- The garden game (pages/Garden.tsx, game/) ---------- */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+.garden-plant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 104px;
+  padding: 10px 6px;
+  border: 1px solid rgb(165 188 245 / 0.13);
+  border-radius: 14px;
+  background: rgb(5 8 22 / 0.42);
+  font-size: 12px;
+  color: var(--color-muted);
+  text-align: center;
+}
+.garden-plant b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+button.garden-plant:hover {
+  border-color: rgb(165 188 245 / 0.42);
+}
+.garden-plant.on {
+  border-color: rgb(169 196 255 / 0.6);
+  background: rgb(74 98 168 / 0.24);
+}
+.garden-run {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #03050e;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.garden-run > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.garden-pause {
+  position: absolute;
+  top: calc(8px + var(--safe-top));
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: #dfe6fb;
+}
+.garden-pause:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.garden-over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgb(3 5 14 / 0.62);
+  color: #eef1fb;
+}
+.garden-over h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  text-align: center;
+}
+.garden-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid rgb(165 188 245 / 0.28);
+  border-radius: 16px;
+  background: rgb(18 26 54 / 0.94);
+}
+.garden-option:hover {
+  border-color: rgb(190 208 255 / 0.75);
+  background: rgb(33 46 90 / 0.95);
+}
