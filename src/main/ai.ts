@@ -59,7 +59,7 @@ export function configureAi(onStatus: (s: AiStatus) => void): void {
   void killLeftover()
 }
 
-/** If Studyhall crashed while the AI was awake, its server may still be holding the graphics card. */
+/** If Armillary crashed while the AI was awake, its server may still be holding the graphics card. */
 async function killLeftover(): Promise<void> {
   const pid = Number((await readFile(PID_FILE(), 'utf8').catch(() => '')).trim())
   if (!pid) return

@@ -1,4 +1,4 @@
-// Assignments: what's due, and for each one the plan Studyhall prepared (what it's asking, outline, slides that help),
+// Assignments: what's due, and for each one the plan Armillary prepared (what it's asking, outline, slides that help),
 // its small steps, and your draft with comments from Claude as you write. You write it; Claude only comments. The plan,
 // steps and draft sync, so on the phone you can read, tick off and write; planning and comments need the PC.
 
@@ -33,7 +33,7 @@ export function AssignmentsPage({ id }: { id?: string }): React.JSX.Element {
       <header>
         <div className="label-caps">Study</div>
         <h1 className="font-display text-3xl font-semibold">Assignments</h1>
-        <p className="mt-1 text-sm text-muted">About a week before one is due, Studyhall gathers the brief and your slides and lays out an outline and small steps. You get a reminder four days before.</p>
+        <p className="mt-1 text-sm text-muted">About a week before one is due, Armillary gathers the brief and your slides and lays out an outline and small steps. You get a reminder four days before.</p>
       </header>
       <section className="card p-5">
         {tasks && !open.length && <p className="text-sm text-muted">Nothing due. Assignments from PoliteMall appear here by themselves. For anything else, open its task and press “Plan this assignment”.</p>}
@@ -171,7 +171,7 @@ function OneAssignment({ task, steps }: { task: Task; steps: Task[] }): React.JS
               <NoteBody note={plan} />
             ) : (
               <p className="text-sm text-muted">
-                {working ? 'Reading the brief and your slides. This takes a minute or two.' : phone ? 'No plan yet. Your laptop makes it, about a week before it’s due, and it appears here.' : 'No plan yet. Studyhall makes one about a week before it’s due, or now if you like.'}
+                {working ? 'Reading the brief and your slides. This takes a minute or two.' : phone ? 'No plan yet. Your laptop makes it, about a week before it’s due, and it appears here.' : 'No plan yet. Armillary makes one about a week before it’s due, or now if you like.'}
               </p>
             )}
             {!phone && (

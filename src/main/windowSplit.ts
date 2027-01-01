@@ -88,7 +88,7 @@ export async function splitForLesson(title: string): Promise<string> {
   moved = { hwnd: Number(r.hwnd), x: Number(r.x), y: Number(r.y), w: Number(r.w), h: Number(r.h), zoomed: r.zoomed === true }
   return 'Their slides are on the left of the screen now (split screen): ring things on them with draw as usual, and cards go on the right.'
 }
-/** Tutor mode ended (or Studyhall is quitting: then it finishes on its own): the window goes back to where it was. */
+/** Tutor mode ended (or Armillary is quitting: then it finishes on its own): the window goes back to where it was. */
 export async function restoreAfterLesson(quitting = false): Promise<void> {
   const m = moved
   moved = null

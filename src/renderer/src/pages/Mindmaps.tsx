@@ -69,7 +69,7 @@ export function MindmapsPage(): React.JSX.Element {
       {data?.length === 0 && (
         <div className="card flex flex-col items-center gap-3 p-10 text-center text-muted">
           <div className="text-3xl">🧠</div>
-          Map out a topic visually — or let Studyhall build one from your lecture slides, PDFs, notes or news articles.
+          Map out a topic visually — or let Armillary build one from your lecture slides, PDFs, notes or news articles.
           <button className="btn-primary" onClick={() => setGen(true)}>
             <Icon name="spark" /> Generate a mindmap
           </button>

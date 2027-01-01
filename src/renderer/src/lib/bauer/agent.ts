@@ -115,7 +115,7 @@ const when = (iso: string): string => {
 function systemPrompt(ctx: BriefContext, now: Date): string {
   const soon = ctx.events.filter((e) => Date.parse(e.start_at.length === 10 ? `${e.start_at}T00:00` : e.start_at) > now.getTime() - 2 * 864e5).slice(0, 40)
   return [
-    'You are Bauer, the assistant inside Studyhall (a study and life planner). Turn what the user says into actions. Do them; never ask questions.',
+    'You are Bauer, the assistant inside Armillary (a study and life planner). Turn what the user says into actions. Do them; never ask questions.',
     `Now: ${now.toLocaleDateString('en-GB', { weekday: 'long' })} ${ymd(now)} ${hhmm(now)}. Weeks start on Monday.`,
     'Dates are YYYY-MM-DD and times HH:MM (24h). Work out "tomorrow", "Friday", "next week", "tonight" from now. "Friday" means the next Friday.',
     '',
@@ -490,9 +490,9 @@ const ROUTE_SCHEMA = {
   required: ['kind', 'topic', 'wiki', 'onScreen'],
   additionalProperties: false
 }
-const ROUTE_SYSTEM = `You sort one spoken request to Nova, the assistant inside Studyhall (a study and life planner). Pick kind:
-- action: change or open something in Studyhall (tasks, calendar, lectures, events, habits, journal, money, check-ins, timers, focus, flashcards) or open a website or app.
-- question: a quick factual question with a short answer (a sum, a date, a one-line definition) or about the user's own Studyhall data.
+const ROUTE_SYSTEM = `You sort one spoken request to Nova, the assistant inside Armillary (a study and life planner). Pick kind:
+- action: change or open something in Armillary (tasks, calendar, lectures, events, habits, journal, money, check-ins, timers, focus, flashcards) or open a website or app.
+- question: a quick factual question with a short answer (a sum, a date, a one-line definition) or about the user's own Armillary data.
 - teach: the user wants to understand or learn something: "explain …", "how does … work", "why …", "show me how a tree grows", "teach me …". A topic, not how to use an app.
 - screen_help: how to do something in the app or website on their screen, where something is on screen, or what something on screen means.
 - screen_do: they ask Nova to click, type or change something in the app on screen for them.
@@ -511,8 +511,8 @@ Window "Document1 - Word", request "how do I export this as a PDF?" → screen_h
 Window "Budget.xlsx - Excel", request "click save for me" → screen_do | | | no
 Window "New Tab - Opera", request "where's the bookmarks button?" → screen_help | | | no
 Window "YouTube - Opera", request "why is the sky blue?" → teach | why the sky is blue | Rayleigh scattering | no
-Window "Studyhall", request "what's 12 times 60?" → question | 12 times 60 | | no
-Window "Studyhall", request "move my gym session to six" → action | | | no
+Window "Armillary", request "what's 12 times 60?" → question | 12 times 60 | | no
+Window "Armillary", request "move my gym session to six" → action | | | no
 Window "Inbox - Outlook", request "draft a revision plan for chemistry" → draft | | | no`
 
 let claudeOk: { at: number; ok: boolean } = { at: 0, ok: false }
@@ -557,11 +557,11 @@ async function teachTopic(topic: string, onScreen: boolean, said: string, source
 }
 
 // ---------- Nova's conversation (PC, with Claude): one call does it all ----------
-// The Roamies way: the request goes to ONE Claude call that has Nova's tools (Studyhall actions, your notes, lessons,
+// The Roamies way: the request goes to ONE Claude call that has Nova's tools (Armillary actions, your notes, lessons,
 // your screen, cards, memory, files) and remembers the conversation. Its reply is spoken sentence by sentence while
-// it's still being written. Studyhall's own actions run here, in this window, when it asks for them.
+// it's still being written. Armillary's own actions run here, in this window, when it asks for them.
 
-/** What Studyhall holds right now, for the <live-state> block (main adds the time, window and memory). */
+/** What Armillary holds right now, for the <live-state> block (main adds the time, window and memory). */
 function studyhallState(ctx: BriefContext, now: Date): string {
   const soon = ctx.events.filter((e) => Date.parse(e.start_at.length === 10 ? `${e.start_at}T00:00` : e.start_at) > now.getTime() - 2 * 864e5).slice(0, 40)
   return [
@@ -570,7 +570,7 @@ function studyhallState(ctx: BriefContext, now: Date): string {
     `Events: ${soon.map((e) => `"${e.title}" ${when(e.start_at)}`).join('; ') || 'none'}`,
     `Habits: ${ctx.habits.map((h) => `"${h.name}"`).join('; ') || 'none'}`,
     `Modules: ${ctx.modules.map((m) => `${m.code} = ${m.name}`).join('; ') || 'none'}`,
-    `Studyhall pages: ${SIMPLE_PAGES.join(', ')}`
+    `Armillary pages: ${SIMPLE_PAGES.join(', ')}`
   ].join('\n')
 }
 
@@ -615,7 +615,7 @@ async function converse(text: string, source: 'voice' | 'typed' | 'pad', mode: M
           out = doc ? (await docToText(doc)).slice(0, 200_000) : ''
         } else if (name === 'notes') {
           const r = await findAnswer(String((input as { question?: string })?.question ?? text))
-          out = r.found ? r.reply : 'Nothing about that in their Studyhall.'
+          out = r.found ? r.reply : 'Nothing about that in their Armillary.'
         } else out = 'Unknown tool.'
       } catch (e) {
         out = `It failed: ${e instanceof Error ? e.message : String(e)}`
@@ -664,7 +664,7 @@ const QUICK_DUE = /^(?:what(?:'s| is)|anything|what do i have)\s+(?:due|on)(?:\s
 
 async function quickCommand(text: string, source: 'voice' | 'typed' | 'pad', mode: Mode): Promise<{ reply: string; actions: BriefAction[]; logId: string | null } | null> {
   const t = text.trim().replace(/[.!]+$/, '')
-  // "What's due today?" / "what do I have on tomorrow?": from your own Studyhall.
+  // "What's due today?" / "what do I have on tomorrow?": from your own Armillary.
   const due = QUICK_DUE.exec(t)
   if (due) {
     const ctx = await loadBriefContext()
@@ -700,7 +700,7 @@ async function quickCommand(text: string, source: 'voice' | 'typed' | 'pad', mod
     await logAnswer(text, reply, source)
     return { reply, actions: [], logId: null }
   }
-  // Studyhall: tasks, events, study logs, habits, money, journal, read by Studyhall's own rules.
+  // Armillary: tasks, events, study logs, habits, money, journal, read by Armillary's own rules.
   if (QUICK_STUDYHALL.test(t)) {
     const ctx = await loadBriefContext()
     const actions = parseBrief(t, ctx, new Date()).filter((a) => a.on)
@@ -769,7 +769,7 @@ async function handleSpeechInner(raw: string, source: 'voice' | 'typed' | 'pad',
       }
     }
   }
-  // Clearly about Studyhall itself (tasks, calendar…)? Straight to the usual actions, no sorting needed.
+  // Clearly about Armillary itself (tasks, calendar…)? Straight to the usual actions, no sorting needed.
   const studyhallWords = /\b(tasks?|to-?dos?|calendar|lectures?|deadlines?|exams?|assignments?|habits?|journal|remind(er)?s?|timer|focus session|budgets?|spent|grades?|flashcards?|decks?|inbox|check-?in)\b/i.test(text)
   // "Explain …" / "teach me …": clearly a lesson, so skip the sorting step (it saves ~2.5 s).
   const quickTopic = onPc() && !studyhallWords ? explainTopicFrom(text) : null
@@ -802,7 +802,7 @@ async function handleSpeechInner(raw: string, source: 'voice' | 'typed' | 'pad',
         await logAnswer(text, reply, source)
         return { reply, actions: [], logId: null }
       }
-      // 'action' (and anything else): the usual Studyhall actions below.
+      // 'action' (and anything else): the usual Armillary actions below.
       const done = await runBauer(text, { source, mode })
       if (done.actions.length) return { reply: done.reply, actions: done.actions, logId: done.logId }
     }
@@ -851,7 +851,7 @@ async function handleSpeechInner(raw: string, source: 'voice' | 'typed' | 'pad',
 export function looksAtScreen(t: string): boolean {
   // Drop a leading "Hey Nova," first.
   const s = t.toLowerCase().replace(/^\W*(hey|hi|okay|ok)\W+\w+\W*/, '').trim()
-  // Things Studyhall itself keeps: those go to the usual actions and answers.
+  // Things Armillary itself keeps: those go to the usual actions and answers.
   if (/\b(tasks?|to-?dos?|calendar|lectures?|deadlines?|exams?|assignments?|habits?|journal|remind(er)?s?|timer|focus|budgets?|spent|grades?|flashcards?|decks?|inbox|check-?in|my notes?)\b/.test(s)) return false
   return (
     /\b(on (my|the|this) screen|this (page|window|app|site|website|document|doc|file|button|menu|tab|box|field|thing|bit|part|error|message|option|setting|chart|table|cell|slide|link|icon|code|graph)|that (button|menu|tab|option|icon|link)|in (this|the) (app|window|page|document))\b/.test(s) ||
@@ -888,7 +888,7 @@ async function chatAnswer(text: string): Promise<string | null> {
     [
       {
         role: 'system',
-        content: `You are ${name}, a friendly assistant built into Studyhall, a study and life planner. Today is ${new Date().toDateString()}. Your reply is spoken out loud: answer in one to three short sentences of plain speech, with no markdown, lists or emoji.`
+        content: `You are ${name}, a friendly assistant built into Armillary, a study and life planner. Today is ${new Date().toDateString()}. Your reply is spoken out loud: answer in one to three short sentences of plain speech, with no markdown, lists or emoji.`
       },
       { role: 'user', content: text }
     ],

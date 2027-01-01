@@ -1,7 +1,8 @@
 ﻿// Main process: creates the window, owns the database, enforces security rules.
 
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeTheme, Notification, protocol, screen, session, shell } from 'electron'
-import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { readFile, writeFile } from 'node:fs/promises'
 import { basename, extname, join, normalize } from 'node:path'
 import { closeDb, getDb, getSetting, onDbChange, openDb, setSetting, setWriteGuard } from './db'
 import { cloudStatus, currentUserId, onAccountChange, restoreSession } from './cloud/account'
@@ -23,11 +24,14 @@ import { buddyHooks, focusState, lastOffered, startBuddy } from './buddy'
 import { briefHooks, makeBrief, type BriefKind } from './briefs'
 import { recentStories, setWatch, startNews, watches } from './news'
 import { addSource, tldr } from './gkspace'
+import { addRepo, explainRepo, removeRepo, saveRepo, weeklyFinds, workshopState } from './workshop'
 import { readReceipt, savingsLines, spendingInsights, splitBill, subscriptions } from './moneyMore'
 import { dayFacts, weekReflection, writeDiary } from './diary'
 import { planRevision } from './examPlan'
 import { fileFromPoliteMall, recallCourses, setRecallCourses, type RecallCourses } from './politeFiling'
 import { askChat, chatThread, chatThreads, deleteChat, quizFrom, refresher, weekRefresher, type ChatContext } from './studyChat'
+import { changePage, explainPoints, makePage, readSpec, shareHtml, undoPage, type MakeAsk } from './maker'
+import { prepStatus, startPhonePrep } from './phonePrep'
 import { makeStatus, markSaq, startRecallMaking } from './recallMake'
 import { assignHooks, assignInfo, assignStatus, checkDraft, planAssignment, startAssignments } from './assignments'
 import { docText } from './docText'
@@ -40,7 +44,7 @@ import { loadWindowState, trackWindowState } from './windowState'
 import { aiChat, aiStatus, configureAi, downloadAi, downloadEyes, removeAi, removeEyes, stopAi, warmAi } from './ai'
 import { configureMouth, installMouth, mouthStatus, removeMouth, speakMouth, warmMouth } from './mouth'
 import { configureEars, earsStatus, feedEars, installEars, removeEars, transcribeEars } from './ears'
-import { claudeBlocked, claudeChat, claudeStatus, draftWithConnectors, installClaude, listConnectors, refreshClaudeUsage, removeClaude, setClaudeWarm, signInClaude, signOutClaude } from './claude'
+import { backgroundUsed, claudeBlocked, claudeChat, claudeStatus, inBackground, draftWithConnectors, installClaude, listConnectors, refreshClaudeUsage, removeClaude, setClaudeWarm, signInClaude, signOutClaude } from './claude'
 import type { AiMessage, AiPurpose } from '@shared/types'
 
 /** Nova's brain: Claude when it's connected and allowed, otherwise the model on this PC (if you allow that). */
@@ -84,7 +88,8 @@ import { closeVoice, configureVoice, downloadVoice, isVoiceContents, serveVoiceM
 const DEV_URL = process.env['ELECTRON_RENDERER_URL'] // set by `npm run dev`
 
 // Developer/testing aid: point the app at a throwaway data folder.
-if (process.env['STUDYHALL_DATA_DIR']) app.setPath('userData', process.env['STUDYHALL_DATA_DIR'])
+// (Otherwise always %APPDATA%\Studyhall, where everything was before the app was renamed.)
+app.setPath('userData', process.env['STUDYHALL_DATA_DIR'] || join(app.getPath('appData'), 'Studyhall'))
 const APP_ORIGIN = 'app://studyhall'
 const RENDERER_DIR = join(__dirname, '../renderer')
 const ICS_REFRESH_MS = 30 * 60 * 1000
@@ -102,9 +107,9 @@ const CSP = [
   "img-src 'self' data: material: https://i.ytimg.com https://*.scdn.co https://*.spotifycdn.com",
   "font-src 'self' data:",
   "connect-src 'self'",
-  // course-file previews + the two embedded players
-  'frame-src material: https://open.spotify.com https://www.youtube-nocookie.com',
-  // recorded tutor lessons, played in Studyhall
+  // course-file previews + the two embedded players + PhET's simulations
+  'frame-src material: https://open.spotify.com https://www.youtube-nocookie.com https://phet.colorado.edu',
+  // recorded tutor lessons, played in Armillary
   "media-src 'self' material: blob:",
   "object-src 'none'",
   "base-uri 'none'",
@@ -261,15 +266,15 @@ function notify(title: string, body: string, page?: string): void {
   n.show()
 }
 
-/** "Bauer only while Studyhall is open": when the window is closed to the tray, Bauer stops
- *  listening, leaves the screen and the AI shuts down; opening Studyhall brings him back. */
-let novaAway = false // Nova is off the screen (Studyhall closed to the tray)
+/** "Bauer only while Armillary is open": when the window is closed to the tray, Bauer stops
+ *  listening, leaves the screen and the AI shuts down; opening Armillary brings him back. */
+let novaAway = false // Nova is off the screen (Armillary closed to the tray)
 function bauerAway(away: boolean): void {
   const off = away && getPrefs().bauerOnlyWhenOpen !== false
   novaAway = off
   setVoiceSuspended(off)
   setBauerSuspended(off)
-  setClaudeWarm(!off) // no Claude sessions waiting while Studyhall is closed
+  setClaudeWarm(!off) // no Claude sessions waiting while Armillary is closed
   setNovaAllowed(!off)
   if (off) {
     stopTeach()
@@ -286,7 +291,7 @@ function createWindow(forceShow = false): void {
     minWidth: 900,
     minHeight: 600,
     show: false,
-    title: 'Studyhall',
+    title: 'Armillary',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1115' : '#f7f7f8',
     webPreferences: SECURE_PREFS
   })
@@ -317,7 +322,7 @@ function createWindow(forceShow = false): void {
       win.hide()
       if (!getSetting<boolean>('tray_hint_shown')) {
         setSetting('tray_hint_shown', true)
-        notify('Studyhall is still running', 'It lives in the system tray (bottom-right). Right-click the icon to quit.')
+        notify('Armillary is still running', 'It lives in the system tray (bottom-right). Right-click the icon to quit.')
       }
       return
     }
@@ -497,18 +502,37 @@ if (!app.requestSingleInstanceLock()) {
         // Active recall on the PC: marking short answers, what's being prepared, and which courses.
         handle('recall:markSaq', (_e, q: { prompt: string; answer: string }, given: string) => markSaq(q, String(given ?? '')))
         handle('recall:status', () => makeStatus())
+        handle('phone:prep', () => prepStatus())
         // The Claude chat beside what you're studying (studyChat.ts): the answer arrives piece by piece.
         const piece =
           (tag: string) =>
           (text: string): void =>
             mainWindow?.webContents.send('chat:text', tag, text)
-        handle('chat:ask', (_e, tag: string, id: string | null, question: string, c: ChatContext) => askChat(id, String(question ?? ''), c ?? { title: '' }, piece(String(tag))))
+        handle('chat:ask', (_e, tag: string, id: string | null, question: string, c: ChatContext, model?: string) => askChat(id, String(question ?? ''), c ?? { title: '' }, piece(String(tag)), model))
         handle('chat:refresher', (_e, tag: string, c: ChatContext) => refresher(c ?? { title: '' }, piece(String(tag))))
         handle('chat:weekRefresher', (_e, weekId: string) => weekRefresher(String(weekId)))
         handle('chat:quiz', (_e, text: string, title: string, moduleId: string) => quizFrom(String(text ?? ''), String(title ?? ''), String(moduleId)))
+        handle('chat:background', () => backgroundUsed())
         handle('chat:threads', () => chatThreads())
         handle('chat:thread', (_e, id: string) => chatThread(String(id)))
         handle('chat:delete', (_e, id: string) => deleteChat(String(id)))
+        // The Maker: "visualise X for me" (maker.ts).
+        const stage = (s: string): void => mainWindow?.webContents.send('maker:stage', s)
+        handle('maker:make', (_e, a: MakeAsk) => makePage({ ask: String(a?.ask ?? ''), moduleId: a?.moduleId ?? null, weekId: a?.weekId ?? null, form: a?.form, model: a?.model }, stage))
+        handle('maker:change', (_e, id: string, ask: string, model?: string) => changePage(String(id), String(ask ?? ''), model, stage))
+        handle('maker:undo', (_e, id: string) => undoPage(String(id)))
+        handle('maker:spec', (_e, id: string) => readSpec(String(id)))
+        handle('maker:explain', async (_e, id: string, given: string) => {
+          const x = await explainPoints(String(id))
+          return x ? markSaq({ prompt: x.ask, answer: x.points }, String(given ?? '')) : null
+        })
+        handle('maker:share', async (_e, id: string) => {
+          const { name, html } = await shareHtml(String(id))
+          const r = await dialog.showSaveDialog(mainWindow!, { title: 'Save a copy to share', defaultPath: name, filters: [{ name: 'Web page', extensions: ['html'] }] })
+          if (r.canceled || !r.filePath) return null
+          await writeFile(r.filePath, html)
+          return r.filePath
+        })
         // Assignments: the plan, and comments on a draft (assignments.ts).
         handle('assign:info', (_e, id: string) => ({ info: assignInfo(String(id)), working: assignStatus().working, failed: assignStatus().failed[String(id)] ?? '' }))
         handle('assign:plan', (_e, id: string) => planAssignment(String(id)))
@@ -524,6 +548,12 @@ if (!app.requestSingleInstanceLock()) {
         handle('recall:fileNow', () => fileFromPoliteMall())
         // GK's space: the 24-hour TL;DR, and YouTube channels and subreddits added as feeds (gkspace.ts).
         handle('gk:tldr', (_e, fresh?: boolean) => tldr(!!fresh))
+        handle('workshop:state', () => workshopState())
+        handle('workshop:finds', () => weeklyFinds())
+        handle('workshop:add', (_e, link: string) => addRepo(String(link ?? '')))
+        handle('workshop:remove', (_e, repo: string) => removeRepo(String(repo)))
+        handle('workshop:save', (_e, repo: string, on: boolean) => saveRepo(String(repo), !!on))
+        handle('workshop:explain', (_e, repo: string) => explainRepo(String(repo)))
         handle('gk:addSource', (_e, kind: string, value: string) => addSource(kind === 'reddit' ? 'reddit' : 'youtube', String(value ?? '')))
         // Money: a receipt photo read into entries, and what's changed (moneyMore.ts).
         handle('money:receipt', async (e) => {
@@ -541,12 +571,12 @@ if (!app.requestSingleInstanceLock()) {
         handle('nova:reset', () => resetNova())
         handle('nova:facts', () => listNovaFacts())
         handle('nova:lessons', () => listLessons())
-        // PoliteMall (politemall.ts): you sign in yourself in its window; Studyhall reads it, never posts.
+        // PoliteMall (politemall.ts): you sign in yourself in its window; Armillary reads it, never posts.
         handle('polite:status', () => schoolStatus())
         handle('polite:open', () => openPoliteMall())
         handle('polite:sync', () => syncSchool())
         handle('polite:signOut', () => signOutSchool())
-        // The PoliteMall page (politePage.ts): Brightspace shown inside it, and what Studyhall read beside it.
+        // The PoliteMall page (politePage.ts): Brightspace shown inside it, and what Armillary read beside it.
         handle('polite:page', () => politePageData())
         handle('polite:show', (e, rect: PoliteRect) => {
           const w = BrowserWindow.fromWebContents(e.sender)
@@ -592,7 +622,7 @@ if (!app.requestSingleInstanceLock()) {
         handle('eyes:help', async (_e, text: string, act: boolean) => {
           const p = getPrefs()
           if (p.novaEyes === 'off' && !(act && p.novaHands !== 'off')) return null
-          if (claudeBlocked(p)) return 'To look at your screen I need Claude. Connect it on my page in Studyhall.'
+          if (claudeBlocked(p)) return 'To look at your screen I need Claude. Connect it on my page in Armillary.'
           // "Click export" with hands on: do it. Otherwise: show where, and walk you through.
           if (act && p.novaHands && p.novaHands !== 'off') return doOnScreen(String(text).slice(0, 500))
           return helpOnScreen(String(text).slice(0, 500))
@@ -625,8 +655,16 @@ if (!app.requestSingleInstanceLock()) {
           return speakMouth(String(text ?? ''), typeof voice === 'string' ? voice : (p.novaVoice ?? 'af_heart'), typeof speed === 'number' ? speed : calmVoice() ? (p.novaTeachSpeed ?? 0.85) : (p.novaSpeed ?? 1.05))
         })
         handle('claude:status', () => claudeStatus())
-        handle('claude:install', () => installClaude())
-        handle('claude:signIn', () => signInClaude())
+        // Signing in to Claude is part of GK's own copy, not of the public download: it stays where it's already set up, and
+        // comes with GK's space. Anyone else gets the rest of the app, and Nova's offline brain.
+        const ownCopy = (): boolean => existsSync(join(app.getPath('userData'), 'nova', 'claude')) || (getDb().prepare('SELECT devkit FROM profiles LIMIT 1').get() as { devkit?: number } | undefined)?.devkit === 1
+        const notHere = async (): ReturnType<typeof claudeStatus> => {
+          const s = { ...(await claudeStatus()), error: 'Signing in to Claude isn’t part of this version. Everything else works, and the assistant uses its offline brain.' }
+          mainWindow?.webContents.send('claude:status', s)
+          return s
+        }
+        handle('claude:install', () => (ownCopy() ? installClaude() : notHere()))
+        handle('claude:signIn', () => (ownCopy() ? signInClaude() : notHere()))
         handle('claude:signOut', () => signOutClaude())
         handle('claude:remove', () => removeClaude())
         handle('claude:refreshUsage', () => refreshClaudeUsage(getPrefs()))
@@ -634,7 +672,7 @@ if (!app.requestSingleInstanceLock()) {
         handle('claude:draft', async (_e, text: string) => {
           const p = getPrefs()
           if (!p.novaConnectors) return 'To draft that in your apps, switch on “Let Nova use my Claude connectors” on my page first.'
-          if (claudeBlocked(p)) return 'I need Claude connected for that. Connect it on my page in Studyhall.'
+          if (claudeBlocked(p)) return 'I need Claude connected for that. Connect it on my page in Armillary.'
           return draftWithConnectors(String(text).slice(0, 2000), p, voiceConfirm)
         })
         handle('ai:downloadEyes', () => downloadEyes())
@@ -757,7 +795,7 @@ if (!app.requestSingleInstanceLock()) {
     // Nova's Lessons and Map tabs; a lesson's pack when it ends; Replay's two Novas.
     registerLessonsIpc((title, body) => notify(title, body, 'nova'))
     replayOrb.lesson = (on) => orbAgent({ type: 'lesson', on })
-    // Started hidden in the tray (with Windows)? Bauer waits until Studyhall is opened.
+    // Started hidden in the tray (with Windows)? Bauer waits until Armillary is opened.
     bauerAway(!mainWindow?.isVisible())
     // Tell every other window when data changes (e.g. quick capture -> inbox badge).
     onDbChange((table) => {
@@ -788,11 +826,11 @@ if (!app.requestSingleInstanceLock()) {
     void applyLanShare().catch((e) => console.error('Wi-Fi sharing could not start', e))
     initUpdater((s) => {
       broadcast('app:update', s)
-      if (s.status === 'ready') notify('Studyhall update ready', `Version ${s.version} will install when you restart Studyhall.`)
+      if (s.status === 'ready') notify('Armillary update ready', `Version ${s.version} will install when you restart Armillary.`)
     })
 
     createWindow()
-    syncVoiceWindow() // "Hey Nova" keeps listening while Studyhall is in the tray
+    syncVoiceWindow() // "Hey Nova" keeps listening while Armillary is in the tray
     startKeys() // hold Ctrl + Alt to talk, tap Ctrl + Shift to type
     applyShortcut(getPrefs().quickCaptureShortcut)
     watchShortcut(applyShortcut)
@@ -878,10 +916,11 @@ if (!app.requestSingleInstanceLock()) {
         synced(before, after)
         void fileFromPoliteMall().catch((e) => console.warn('PoliteMall filing:', e))
       }
-      setTimeout(() => void fileFromPoliteMall().catch(() => 0), 2 * 60_000)
-      setInterval(() => void fileFromPoliteMall().catch(() => 0), 6 * 3600_000).unref()
+      setTimeout(() => void inBackground(fileFromPoliteMall).catch(() => 0), 2 * 60_000)
+      setInterval(() => void inBackground(fileFromPoliteMall).catch(() => 0), 6 * 3600_000).unref()
     }
     startRecallMaking()
+    startPhonePrep(() => broadcast('db:changed', 'notes'))
     assignHooks.changed = () => mainWindow?.webContents.send('assign:changed')
     assignHooks.notify = (title, body) => notify(title, body, 'assignments')
     startAssignments()
@@ -890,7 +929,7 @@ if (!app.requestSingleInstanceLock()) {
     // GK's space: the TL;DR made each morning (and kept for the day), when GK's space is switched on.
     const gkMorning = (): void => {
       const modes = (getDb().prepare('SELECT enabled_modes FROM profiles LIMIT 1').get() as { enabled_modes?: string } | undefined)?.enabled_modes ?? ''
-      if (modes.includes('dev') && new Date().getHours() >= 6) void tldr().catch(() => {})
+      if (modes.includes('dev') && new Date().getHours() >= 6) void inBackground(() => tldr()).catch(() => {})
     }
     if (process.env.STUDYHALL_OFFSCREEN !== '1') {
       setTimeout(gkMorning, 4 * 60_000)

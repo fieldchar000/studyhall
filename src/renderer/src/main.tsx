@@ -43,7 +43,7 @@ if (screenPart === '#cards') {
 const isLesson = location.hash === '#lesson'
 const LessonWindow = lazy(async () => ({ default: (await import('@/pages/Lesson')).LessonWindow }))
 
-// The main window reads PDFs for Nova's lesson reader (main/lessonReader.ts), with Studyhall's own PDF library.
+// The main window reads PDFs for Nova's lesson reader (main/lessonReader.ts), with Armillary's own PDF library.
 if (!screenPart && !isVoice && !isCapture && !isLesson)
   window.api.lesson?.onPdf(async (req) => {
     const { lessonPdfPage, lessonPdfText } = await import('./lib/bauer/pdfLesson')

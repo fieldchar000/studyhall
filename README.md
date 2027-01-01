@@ -1,14 +1,15 @@
-# Studyhall
+# Armillary
 
-Local-first study & work planner for Windows. Everything autosaves; works fully offline.
+Local-first study, work and making app for Windows and Android (called Studyhall until v1.0). Everything autosaves; the
+core works fully offline.
 
 ## Install (for users)
 
-Double-click `dist\Studyhall-Setup-<version>.exe`. Windows will say **"Windows protected your PC"**
+Double-click `dist\Armillary-Setup-<version>.exe`. Windows will say **"Windows protected your PC"**
 (the app isn't code-signed — certificates cost money): click **More info → Run anyway**.
 It installs for your user only (no admin prompt) and opens automatically.
 
-Your data lives in `%APPDATA%\Studyhall` (database `studyhall.db` + `materials\` folder).
+Your data lives in `%APPDATA%\Studyhall`, the folder name from before the rename (database `studyhall.db` + `materials\` folder).
 Uninstalling the app does **not** delete it. Back up by copying that folder while the app is closed.
 
 ## Develop

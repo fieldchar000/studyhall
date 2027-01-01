@@ -218,7 +218,7 @@ async function evalAllFrames<T>(wc: WebContents, buildCode: (frameIdx: number) =
   return out
 }
 
-/** Captures a JPEG base64 screenshot directly from any Studyhall/PoliteMall WebContents. */
+/** Captures a JPEG base64 screenshot directly from any Armillary/PoliteMall WebContents. */
 async function captureWcJpeg(wc: WebContents, win?: BrowserWindow | null): Promise<string | null> {
   if (wc.isDestroyed()) return null
   const grab = async (): Promise<string | null> => {
@@ -1385,27 +1385,27 @@ export async function submitPoliteQuiz(sessionId?: string): Promise<{ ok: boolea
     : { ok: false, text: `Quiz [${session.id}]: Clicked "${first}", but did not see confirmation complete. Page says:\n${pageText}` }
 }
 
-/** Captures a live screenshot from inside Studyhall itself (bypasses the screen-helper blindspot). */
+/** Captures a live screenshot from inside Armillary itself (bypasses the screen-helper blindspot). */
 export async function seeStudyhall(
   target: 'auto' | 'quiz' | 'politemall' | 'app' = 'auto',
   qid?: string,
   sessionId?: string
 ): Promise<QuizResult> {
   const pv = politeView()
-  const mainWin = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.getTitle() === 'Studyhall')
+  const mainWin = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.getTitle() === 'Armillary')
   const session = resolveSession(sessionId)
   const qWc = session?.wc ?? null
 
   if (qid && qWc) {
     const images = await captureQuestionShots(qWc, qid, `Quiz ${session?.id ?? ''}`.trim(), session?.win)
     return images.length
-      ? { text: `Captured Studyhall quiz [${session?.id}] scrolled to ${qid} (${images.length} view${images.length > 1 ? 's' : ''}).`, images }
+      ? { text: `Captured Armillary quiz [${session?.id}] scrolled to ${qid} (${images.length} view${images.length > 1 ? 's' : ''}).`, images }
       : { text: `Could not capture the quiz window for ${qid}.` }
   }
 
   let wc: WebContents | null = null
   let win: BrowserWindow | null = null
-  let label = 'Studyhall'
+  let label = 'Armillary'
 
   if (target === 'quiz' || sessionId) {
     wc = qWc
@@ -1414,11 +1414,11 @@ export async function seeStudyhall(
   } else if (target === 'politemall') {
     wc = qWc ?? (pv && !pv.webContents.isDestroyed() ? pv.webContents : null)
     win = session?.win ?? null
-    label = 'PoliteMall in Studyhall'
+    label = 'PoliteMall in Armillary'
   } else if (target === 'app') {
     wc = mainWin?.webContents ?? null
     win = mainWin ?? null
-    label = 'Studyhall main window'
+    label = 'Armillary main window'
   } else {
     if (session && session.source === 'win' && session.win && !session.win.isDestroyed() && session.win.isVisible()) {
       wc = session.wc
@@ -1426,15 +1426,15 @@ export async function seeStudyhall(
       label = `PoliteMall Quiz [${session.id}]`
     } else if (politeViewVisible() && pv && !pv.webContents.isDestroyed()) {
       wc = pv.webContents
-      label = 'PoliteMall in Studyhall'
+      label = 'PoliteMall in Armillary'
     } else if (mainWin) {
       wc = mainWin.webContents
       win = mainWin
-      label = 'Studyhall main window'
+      label = 'Armillary main window'
     }
   }
 
-  if (!wc) return { text: `No matching Studyhall window (${target}) is open right now.` }
+  if (!wc) return { text: `No matching Armillary window (${target}) is open right now.` }
   if (wc === qWc) {
     const firstQ = await evalAllFrames<string | null>(
       wc,

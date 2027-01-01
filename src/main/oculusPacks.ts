@@ -1,4 +1,4 @@
-// Studyhall's additions to God's Eye View, applied to the installed copy after every install or
+// Armillary's additions to God's Eye View, applied to the installed copy after every install or
 // update. Each pack is a set of small, anchored edits: if God's Eye View has changed so that any
 // anchor is missing, that pack is skipped as a whole (and reported) rather than half-applied, so
 // an update can never leave the globe broken. (The added JavaScript avoids template strings so
@@ -28,7 +28,7 @@ const MARK = '/* studyhall-pack:'
 const SG_CONSTANTS = `
 
 ${MARK}sg-cameras */
-/** Singapore (added by Studyhall): LTA expressway traffic cameras. With a free LTA DataMall key
+/** Singapore (added by Armillary): LTA expressway traffic cameras. With a free LTA DataMall key
  * (LTA_DATAMALL_KEY) all ~90 cameras, refreshed every few minutes; without one, the keyless
  * data.gov.sg feed (currently the Woodlands and Tuas checkpoint cameras). Both under the
  * Singapore Open Data Licence. Frame links change on every refresh (DataMall's expire after
@@ -91,7 +91,7 @@ const SG_LOADER = `
 
 ${MARK}sg-cameras */
 /**
- * Singapore (added by Studyhall): LTA traffic cameras. The listing has positions and ids but no
+ * Singapore (added by Armillary): LTA traffic cameras. The listing has positions and ids but no
  * viewing direction, so poses start as low-confidence priors you can calibrate like any other.
  *
  * @returns {Promise<Array<object>>} Normalized camera source objects.
@@ -136,7 +136,7 @@ export async function loadSingaporeSourcesFromOpenData() {
 const SG_SNAPSHOT = `
 
 ${MARK}sg-cameras */
-/** Singapore (added by Studyhall): the newest frame for an LTA camera, from the official hosts only.
+/** Singapore (added by Armillary): the newest frame for an LTA camera, from the official hosts only.
  * The image host labels frames application/octet-stream, so the bytes themselves must be a JPEG. */
 export async function fetchSingaporeSnapshot(cameraId, { fetchImpl = fetch } = {}) {
   const rawId = String(cameraId || '').replace(/^sg-/, '');

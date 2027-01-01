@@ -106,7 +106,7 @@ const toDip = (r: number[]): Electron.Rectangle => {
 
 /** Look at the window you're using (or a given one, for tests). */
 export async function see(opts: { hwnd?: number; offscreen?: boolean; screenshot?: boolean } = {}): Promise<Seen> {
-  // Automated tests only ever look at Studyhall's own hidden window, never at your real ones.
+  // Automated tests only ever look at Armillary's own hidden window, never at your real ones.
   if (process.env.STUDYHALL_OFFSCREEN === '1' && !opts.hwnd) {
     const main = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith('index.html'))
     if (!main) throw new Error('no test window to look at')
@@ -115,7 +115,7 @@ export async function see(opts: { hwnd?: number; offscreen?: boolean; screenshot
   }
   const req ={ cmd: 'snapshot', exclude: [process.pid], hwnd: opts.hwnd ?? 0, offscreen: !!opts.offscreen }
   let r = await eyesHooks.hide(() => eyes(req))
-  // Chromium apps (browsers, Studyhall, Discord…) switch their accessibility on when first asked.
+  // Chromium apps (browsers, Armillary, Discord…) switch their accessibility on when first asked.
   if (r.ok && (r.elements as unknown[]).length < 15) {
     await new Promise((res) => setTimeout(res, 1200))
     r = await eyesHooks.hide(() => eyes(req))

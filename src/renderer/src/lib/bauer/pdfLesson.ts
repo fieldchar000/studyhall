@@ -1,5 +1,5 @@
 // The lesson reader's PDF part (main/lessonReader.ts asks for it): every page's text, which pages have pictures, and
-// one page drawn as a picture, with the same PDF library Studyhall uses to import study files.
+// one page drawn as a picture, with the same PDF library Armillary uses to import study files.
 
 import { pdfText } from '@/lib/importDoc'
 
@@ -93,7 +93,7 @@ export async function lessonPdfPage(data: Uint8Array, n: number, width = 1280, k
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     // 'print': drawn straight through. The usual way waits on the screen's refresh, which Windows pauses for a window
-    // in the background (Studyhall behind Edge): pages took a minute or never came.
+    // in the background (Armillary behind Edge): pages took a minute or never came.
     await page.render({ canvasContext: ctx, canvas, viewport, intent: 'print' }).promise
     page.cleanup()
     return canvas.toDataURL('image/jpeg', 0.8)

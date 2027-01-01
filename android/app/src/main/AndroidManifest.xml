@@ -24,13 +24,47 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Share to the app: a PDF, slides, a picture, a web page or some text, filed under a module -->
+            <intent-filter android:label="@string/share_to">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+            </intent-filter>
+
         </activity>
 
-        <!-- "Hey Bauer": listens for the wake word while Studyhall is closed (shows a notification) -->
+        <!-- "Hey Bauer": listens for the wake word while Armillary is closed (shows a notification) -->
         <service
             android:name=".BauerService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <!-- Quiz reminders you can answer without opening the app, and the home-screen widget -->
+        <receiver
+            android:name=".StudyReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".StudyWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/study_widget" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -56,6 +90,8 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <!-- "Ask in Claude" opens the Claude app when it's installed -->
+        <package android:name="com.anthropic.claude" />
     </queries>
 
     <!-- Quiz reminders are handed to Android days ahead: it brings them back after a restart (start at

@@ -1,4 +1,4 @@
-// Bauer on the PC screen, outside Studyhall:
+// Bauer on the PC screen, outside Armillary:
 //  • the floating Bauer: a small glowing orb at the edge of the screen (click to talk)
 //  • cards: explanations and answers pinned beside whatever you're working on
 //  • circle-to-ask: freeze the screen, circle something, ask about it (Ctrl+Alt+B)
@@ -43,7 +43,7 @@ let cards: BauerCard[] = []
 let quitting = false
 let startBrief: () => void = () => {}
 let shot: { image: string; width: number; height: number } | null = null
-let suspended = false // Studyhall is closed to the tray: Bauer stays off the screen
+let suspended = false // Armillary is closed to the tray: Bauer stays off the screen
 export const CIRCLE_SHORTCUT = 'CommandOrControl+Alt+B'
 export const ORB_SHORTCUT = 'CommandOrControl+Alt+N' // show / hide Nova
 export const TUTOR_SHORTCUT = 'CommandOrControl+Alt+T' // tutor mode on / off
@@ -287,7 +287,7 @@ function watchCursor(): void {
 // ---------- Grabbing the globe ----------
 // The layer lets clicks through to your apps, and only catches them while the mouse is over the globe (or a card,
 // a bubble…). Windows is supposed to keep telling the layer where the mouse is, but with Nova's other see-through
-// layers on top that news didn't always arrive, so the globe couldn't be grabbed. Studyhall watches the mouse itself
+// layers on top that news didn't always arrive, so the globe couldn't be grabbed. Armillary watches the mouse itself
 // (only while it's over this layer, and only when it moves) and tells the layer.
 let hotTimer: ReturnType<typeof setInterval> | null = null
 let lastCursor = ''
@@ -352,7 +352,7 @@ export function sendOrb(state: OrbState, text?: string): void {
 }
 
 // ---------- The pen: mark what you mean, on your live screen ----------
-// Roamies' Windows pen: Studyhall follows your cursor itself and draws its trail on the globe's layer (penTrail.ts),
+// Roamies' Windows pen: Armillary follows your cursor itself and draws its trail on the globe's layer (penTrail.ts),
 // so it never depends on the layer receiving mouse events and works over any window. A mark is drawn while the left
 // mouse button is held (move without drawing in between); right-click takes the last mark back; Esc cancels.
 //  • 'talk': while you hold the talk keys. Let go and the marks go with what you said.
@@ -460,7 +460,7 @@ export function orbEmote(e: string, always = false): void {
   orbWin?.webContents.send('bauer:emote', e)
 }
 
-/** Studyhall closed to the tray: hide the orb, cards and circling layer, and free Ctrl+Alt+B. Opened again: bring them back. */
+/** Armillary closed to the tray: hide the orb, cards and circling layer, and free Ctrl+Alt+B. Opened again: bring them back. */
 export function setBauerSuspended(on: boolean): void {
   suspended = on
   if (on) {
@@ -499,7 +499,7 @@ export function orbPress(): void {
 // ---------- The mouse recorder ----------
 // Only Nova's own see-through windows: when each one starts or stops catching clicks, and (from the pages) where a
 // press landed and what of Nova's was there. Positions and yes/no only, never what's on your screen or what you say.
-// The last few hundred lines are kept in nova-mouse.log in Studyhall's data folder, for fixing grabbing and clicking.
+// The last few hundred lines are kept in nova-mouse.log in Armillary's data folder, for fixing grabbing and clicking.
 const traceLines: string[] = []
 let traceTimer: ReturnType<typeof setTimeout> | null = null
 export function mouseTrace(line: string): void {

@@ -1,6 +1,8 @@
-# Builds the Windows installer: npm run dist  ->  dist/Studyhall-Setup-<version>.exe
+# Builds the Windows installer: npm run dist  ->  dist/Armillary-Setup-<version>.exe
+# The app was called Studyhall until v1.0. Its hidden names (appId, the program file, the data folder, the repo) stay, so
+# installed copies update in place and keep their data, taskbar pins and firewall answer.
 appId: com.studyhall.app
-productName: Studyhall
+productName: Armillary
 directories:
   output: dist
   buildResources: build
@@ -34,11 +36,12 @@ win:
     - target: nsis
       arch: [x64]
   icon: build/icon.png
+  executableName: Studyhall
 nsis:
   # One-click, per-user install: no admin prompt, installs to %LOCALAPPDATA%\Programs\Studyhall
   oneClick: true
   perMachine: false
-  artifactName: Studyhall-Setup-${version}.${ext}
-  shortcutName: Studyhall
+  artifactName: Armillary-Setup-${version}.${ext}
+  shortcutName: Armillary
   # Keep the user's data (%APPDATA%\Studyhall) if the app is uninstalled
   deleteAppDataOnUninstall: false

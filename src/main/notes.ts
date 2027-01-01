@@ -1,4 +1,4 @@
-// Notes Nova writes into Studyhall's Notes (a revision sheet, notes from a video): Markdown turned into the
+// Notes Nova writes into Armillary's Notes (a revision sheet, notes from a video): Markdown turned into the
 // editor's own format, so they open and edit like any note you wrote.
 
 import { create, getDb, update } from './db'

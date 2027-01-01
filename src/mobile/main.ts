@@ -9,6 +9,7 @@ import { SYNC_TABLES } from '@shared/sync'
 import { get, onDbChange, openDb, setWriteGuard } from '../main/db'
 import { queueQuiz, type QuizAsk } from '../main/recallQuiz'
 import { phoneQuizHooks, planNudges, type PhoneNudge } from '../main/phoneQuiz'
+import { askClaude, collectAnswers, onPhone, sendPack, shareFile, takeShared, testNudge } from './phone'
 import { assignNudges } from '../main/assignShared'
 import { cloudStatus, currentUserId, onAccountChange, restoreSession } from '../main/cloud/account'
 import { guardWrite, startLive, stopLive } from '../main/cloud/social'
@@ -44,18 +45,19 @@ async function notify(title: string, body: string, page?: string): Promise<void>
   }
 }
 
-// ---------- Quiz reminders: handed to Android days ahead, so they come with Studyhall closed ----------
+// ---------- Quiz reminders: handed to Android days ahead, so they come with Armillary closed ----------
 
 const QUIZ_ID = 7000 // (this block of ids is ours: 7000–7099)
 let planned = ''
 let planTimer: ReturnType<typeof setTimeout> | undefined
 async function planQuizzes(): Promise<void> {
   try {
-    const plan = planNudges()
+    // The ones with a question are answered right in the notification (phone.ts); the rest open the app.
+    const plan = await sendPack()
     // (only the times matter: the question shown is picked afresh each time, so it isn't a change)
     const key = JSON.stringify(plan.map((n) => [n.at, n.kind, n.ask?.modules]))
     if (key === planned) return
-    if (plan.length && !(await allowed())) return
+    if (planNudges().length && !(await allowed())) return
     const old = (await LocalNotifications.getPending()).notifications.filter((n) => n.id >= QUIZ_ID && n.id < QUIZ_ID + 100)
     if (old.length) await LocalNotifications.cancel({ notifications: old.map((n) => ({ id: n.id })) })
     if (plan.length) {
@@ -119,6 +121,14 @@ function openTapped(): void {
 export function uiStarted(): void {
   uiUp = true
   openTapped()
+  onPhone({
+    shared: () => window.dispatchEvent(new Event('studyhall:shared')),
+    tapped: (t) => {
+      tapped = t
+      openTapped()
+    }
+  })
+  void collectAnswers().catch(() => {})
 }
 
 // ---------- Files for <img>/<iframe> (the PC uses material:// for this) ----------
@@ -150,7 +160,8 @@ export function startMain(): void {
   openDb()
   phoneQuizHooks.changed = replan
   phoneQuizHooks.test = async () => {
-    if (!(await allowed())) return 'Notifications are off for Studyhall. Turn them on in Android Settings → Apps → Studyhall → Notifications.'
+    if (!(await allowed())) return 'Notifications are off for Armillary. Turn them on in Android Settings → Apps → Armillary → Notifications.'
+    if (await testNudge()) return 'Coming in about 10 seconds. Close the app, then answer it right there.'
     const n = planNudges().find((x) => x.kind !== 'daily') ?? { at: '', kind: 'quick' as const, title: 'Quick one', body: 'This is how a quiz reminder looks. Tap to try one.', ask: { size: 'micro' as const } }
     await LocalNotifications.createChannel({ id: 'quiz', name: 'Quick quizzes', importance: 4 })
     await LocalNotifications.schedule({ notifications: [quizNote(QUIZ_ID + 200, { ...n, at: new Date(Date.now() + 10_000).toISOString() })] })
@@ -233,6 +244,7 @@ export function startMain(): void {
   void App.addListener('resume', () => {
     if (currentUserId()) requestSync()
     void fetchRound()
+    void collectAnswers().catch(() => {})
     replan()
     broadcast('db:changed', '*')
   })
@@ -249,5 +261,5 @@ export function startMain(): void {
   })
 
   // What the screen needs that only the phone has.
-  ;(window as unknown as { __studyhallMobile: unknown }).__studyhallMobile = { platform: 'android', fileSrc }
+  ;(window as unknown as { __studyhallMobile: unknown }).__studyhallMobile = { platform: 'android', fileSrc, takeShared, askClaude, shareFile }
 }

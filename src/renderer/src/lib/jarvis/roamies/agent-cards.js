@@ -1,5 +1,5 @@
 // Copied from Roamies 0.1.41 (showcase/roamies/agent-cards.js) by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies
-// Studyhall changes: only the colours (your dark blue and light blue instead of teal).
+// Armillary changes: only the colours (your dark blue and light blue instead of teal).
 // Cards beside the Sidekick while it works, in the card look (glass.js) with the reminders card's header and marks:
 //  - trail: the parts of a "do this, then that" request, ticking off as each finishes; a skipped part says why.
 // API on agent.cards: trail(e)

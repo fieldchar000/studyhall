@@ -156,7 +156,7 @@ export default function VoicePanel(): React.JSX.Element {
         if (prefs.bauerTalk !== false && !r.quiet) say(r.reply)
         // Follow-up: Nova has finished talking, so it listens a few seconds for your answer, no key or "Hey Nova".
         const mode = prefs.novaFollowUp ?? 'asked'
-        // (Not after Studyhall's own requests, "(System…)" or "(Tutor mode…)": only after something they said, or when
+        // (Not after Armillary's own requests, "(System…)" or "(Tutor mode…)": only after something they said, or when
         // Nova really is waiting on them (a quiz answer); it kept reopening the mic after each of those.)
         const fromStudyhall = t.trim().startsWith('(') && !r.asking
         if (!fromStudyhall && (conv.current || (r.followUp && (mode === 'always' || (mode === 'asked' && (r.asking || /\?["'”’)]*\s*$/.test(r.reply.trim()))))))) {
@@ -309,7 +309,7 @@ export default function VoicePanel(): React.JSX.Element {
             })
         } else if (c.type === 'listen') {
           void api.eyes.stop().catch(() => {}) // talking to Nova stops a lesson or walkthrough
-          // (Studyhall asking it to listen, e.g. after Nova offered a quiz out loud: what comes back is an answer.)
+          // (Armillary asking it to listen, e.g. after Nova offered a quiz out loud: what comes back is an answer.)
           if (!c.ptt) markAsked()
           void listen(!!c.ptt, !!c.hear)
         } else if (c.type === 'conversation') {
@@ -346,7 +346,7 @@ export default function VoicePanel(): React.JSX.Element {
           } else say(c.text)
         } else if (c.type === 'finish') void engine.finish()
         else if (c.type === 'record') {
-          // Tutor mode: record that screen and Nova's voice into a video (pieces go to Studyhall as they're made).
+          // Tutor mode: record that screen and Nova's voice into a video (pieces go to Armillary as they're made).
           if (c.on && c.sourceId) void startRecording(c.sourceId)
           else stopRecording()
         } else if (c.type === 'hush') {

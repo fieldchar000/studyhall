@@ -52,7 +52,7 @@ function Say({ text, voice }: { text: string; voice: SpeechSynthesisVoice | null
 function NoVoiceHint({ name }: { name: string }): React.JSX.Element {
   return (
     <div className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-      To hear {name} spoken, add the free {name} voice in Windows: <b>Settings → Time &amp; language → Speech → Add voices</b>, then restart Studyhall.
+      To hear {name} spoken, add the free {name} voice in Windows: <b>Settings → Time &amp; language → Speech → Add voices</b>, then restart Armillary.
     </div>
   )
 }

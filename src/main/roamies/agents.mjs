@@ -1,4 +1,4 @@
-// Copied from Roamies 0.1.41 by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies (tauri/sidecar/agents.mjs). Studyhall changes: the folder is root itself (Documents\Nova Agents), the app is named Studyhall/Nova, and config.model gets the agent type.
+// Copied from Roamies 0.1.41 by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies (tauri/sidecar/agents.mjs). Armillary changes: the folder is root itself (Documents\Nova Agents), the app is named Armillary/Nova, and config.model gets the agent type.
 // Background agents: a request like "send an agent to make me a landing page" runs as its own process
 // (agentrun.mjs) while the chat carries on. Each one works in its own folder under ~/Roamies/Agents, shows as a row
 // in the overlay's corner (roamies/agent-home.js), and ends with a short result: one line and the files it made.
@@ -221,7 +221,7 @@ export function agentSystem(type, { dir, userName = 'the user', deliverTo = null
   const done = answer
     ? `When you're done, call finish once: outcome is one plain sentence under 90 characters; report is what you found or did, in plain text under 1,200 characters, the answer first and complete on its own; place (optional) is the folder, file or http(s) web address you worked on (the folder you tidied, the site you checked); files only if the brief asked for a file (paths from your folder, each with a few words on what it is); needs_you (under 70 characters) only if they must do something. Then stop: finish is all they see.`
     : `When you're done, call finish once: outcome is one plain sentence under 90 characters, files lists what they should open (paths from your folder, each with a few words on what it is), report (optional, under 1,200 characters) only for something they should know, place (optional) only if the result lives somewhere else (a folder, file or http(s) web address), and needs_you (under 70 characters) only if they must do something. Then stop: finish is all they see.`;
-  return `You are a background agent working for ${userName} in Studyhall, a desktop study app (its assistant is Nova). You work alone: nobody reads your messages while you work, and you can't see the screen. The brief is all you know about the request, so do what it says without asking questions.
+  return `You are a background agent working for ${userName} in Armillary, a desktop study app (its assistant is Nova). You work alone: nobody reads your messages while you work, and you can't see the screen. The brief is all you know about the request, so do what it says without asking questions.
 ${how}
 ${mode}
 Your folder is ${dir}. What you make for ${userName} goes in files/ (only finished things, with clear names); scratch work, downloads and installed libraries go in work/; anything they sent you is in inputs/. Save what you make with paths starting files/ (like files/poem.md), and save each thing once: no second copies. Relative paths and run_command start in your folder.${deliverTo ? ` When you finish, a copy of what you list is also put in ${deliverTo} for them; don't copy it there yourself.` : ''}
@@ -282,13 +282,13 @@ export function createAgents({ fork, ui, config, root, userName = 'The user', ru
       const a = await fs.promises.readFile(path.join(dirOf, name, '.agent.json'), 'utf8').then(JSON.parse, () => null);
       if (!a?.id || agents.has(a.id) || !AGENT_TYPES.includes(a.type)) continue;
       Object.assign(a, { dir: path.join(dirOf, name), folder: name, ask: null, workFrom: null });
-      if (a.state === 'working' || a.state === 'waiting') { a.state = 'stopped'; a.reason = 'Studyhall closed'; a.ended = a.ended ?? now(); a.seen = true; a.told = true; await record(a); }
+      if (a.state === 'working' || a.state === 'waiting') { a.state = 'stopped'; a.reason = 'Armillary closed'; a.ended = a.ended ?? now(); a.seen = true; a.told = true; await record(a); }
       if (now() - (a.ended ?? a.started ?? 0) < 30 * 24 * 3600_000) agents.set(a.id, a);
     }
   })().catch((e) => log('agents_load', { error: String(e.message) }));
 
   const newId = () => { for (;;) { const id = `a${Math.random().toString(36).slice(2, 5)}`; if (!agents.has(id)) return id; } };
-  const actionsOff = 'File edits and commands are switched off, and agents need them. Tell the user to switch Hands on (on the Nova page in Studyhall) if they want one.';
+  const actionsOff = 'File edits and commands are switched off, and agents need them. Tell the user to switch Hands on (on the Nova page in Armillary) if they want one.';
 
   async function start({ type, title, brief, inputs = [], deliver_to: deliverTo, continue: cont, returns } = {}) {
     await loaded;
@@ -296,7 +296,7 @@ export function createAgents({ fork, ui, config, root, userName = 'The user', ru
     if (!AGENT_TYPES.includes(type)) throw new Error(`type must be one of ${AGENT_TYPES.join(', ')}.`);
     if (returns != null && !RETURNS.includes(returns)) throw new Error(`returns must be one of ${RETURNS.join(', ')}.`);
     if (!String(brief ?? '').trim()) throw new Error('The brief is empty: say everything the agent needs, it sees none of this conversation.');
-    const md = await config.model(type); // (Studyhall: the model can depend on the kind of agent)
+    const md = await config.model(type); // (Armillary: the model can depend on the kind of agent)
     const cap = md.provider === 'local' ? LIMITS.local : LIMITS.running, busy = running().length;
     if (busy >= cap) throw new Error(`${busy} agent${busy === 1 ? ' is' : 's are'} already working, and ${cap} at once is the most${md.provider === 'local' ? ' on a local model' : ''}. Tell ${userName}: they can stop one (or wait for one to finish) and ask again.`);
     let to = null;
@@ -558,7 +558,7 @@ export function createAgents({ fork, ui, config, root, userName = 'The user', ru
     // The overlay (re)loaded: it gets every agent still working, and failures not yet dismissed.
     sync: () => { for (const a of agents.values()) if (a.state === 'working' || a.state === 'waiting' || (a.state === 'failed' && !a.seen)) tell('update', a); },
     setAllow: (on) => { for (const p of procs.values()) if (p.child.connected) p.child.send({ t: 'allow', on: !!on }); },
-    stopAll: () => { clearInterval(watch); for (const id of procs.keys()) stop(id, { state: 'stopped', reason: 'Studyhall closed' }); },
+    stopAll: () => { clearInterval(watch); for (const id of procs.keys()) stop(id, { state: 'stopped', reason: 'Armillary closed' }); },
   };
 }
 

@@ -1,7 +1,7 @@
 // Nova's floating JARVIS globe, as Roamies' sidekick: the drawing, the LED pixel dither, the movement AND the character
 // layer (agent.js: its speech, listening and thinking bubbles, the task tag with a little performance for each tool,
 // the step trail, and the pen it turns into to draw and point while it explains) are Roamies' own code (./roamies,
-// AGPL-3.0, by Ken Kai). This file is Studyhall's part: Nova's colours, and the host (Roamies' host.js, ported) that
+// AGPL-3.0, by Ken Kai). This file is Armillary's part: Nova's colours, and the host (Roamies' host.js, ported) that
 // turns what Nova is doing into what the character does.
 //
 // The window is one see-through layer over the whole screen. It lets every click through except on the globe itself
@@ -55,7 +55,7 @@ export type NovaGlobe = {
   goTo(p: { x: number; y: number } | null): void
   /** A drawing (Roamies' ink), the research card, the agents corner, the pen, the character's acts. */
   ink(op: InkOp): void
-  /** Where the mouse is (CSS px in this window), from Studyhall's own watch: the same as a mouse move. */
+  /** Where the mouse is (CSS px in this window), from Armillary's own watch: the same as a mouse move. */
   cursor(x: number, y: number): void
   /** The left button went down here (heard by the key helper): pressed for real when Windows didn't hand the press over. */
   press(x: number, y: number): void
@@ -96,7 +96,7 @@ async function boot(opts: {
   await import('./roamies/core.js')
   await import('./roamies/jarvis.js')
   const R = W.Roamie
-  // Studyhall's neural look (a network of nodes, ./neural.ts): the JARVIS look's reticle and read-outs, its own globe.
+  // Armillary's neural look (a network of nodes, ./neural.ts): the JARVIS look's reticle and read-outs, its own globe.
   R.neural = Object.assign(Object.create(R.jarvis), neural)
   // The floating Nova's look (./orbit.ts): the JARVIS globe with orbit rings, a ring round its heart and sparks.
   R.orbit = Object.assign(Object.create(R.jarvis), orbitLook(R.jarvis))
@@ -124,7 +124,7 @@ async function boot(opts: {
   await import('./roamies/10-dither.js')
 
   // The character layer (agent.js) is the globe's plugin, as in Roamies (12-sidekick.js). Dropping it somewhere new
-  // makes that its home (kept by Studyhall between runs).
+  // makes that its home (kept by Armillary between runs).
   let kit: Any = null
   let agent: Any = null
   let hat = false // tutor mode
@@ -723,7 +723,7 @@ async function boot(opts: {
       R.ink.send = cb
       // ink.js asks its host for things too (e.g. "report clicks while a walkthrough waits"): passed on the same way.
       R.ink.invoke = (cmd: string, args: unknown) => cb({ type: 'invoke', cmd, args })
-      // A link clicked on the research card opens in your browser (web links only; checked again in Studyhall).
+      // A link clicked on the research card opens in your browser (web links only; checked again in Armillary).
       if (R.panel) {
         R.panel.onLink = (url: string) => cb({ type: 'open_link', url })
         R.panel.onCopy = (text: string) => cb({ type: 'copy_text', text })

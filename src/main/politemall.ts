@@ -1,6 +1,6 @@
 // PoliteMall (Brightspace at nplms.polite.edu.sg), read-only.
-// You sign in yourself, in a Studyhall window, with your school Microsoft account (Studyhall never sees or types your
-// password). That window keeps its own signed-in session (partition persist:politemall). Studyhall then reads your
+// You sign in yourself, in an Armillary window, with your school Microsoft account (Armillary never sees or types your
+// password). That window keeps its own signed-in session (partition persist:politemall). Armillary then reads your
 // courses, each course's content by week, announcements, assignments (and whether you've submitted), quizzes and
 // grades through Brightspace's own data API, as you, from a hidden page on the same site. Nothing is ever posted,
 // submitted or changed. What it read is kept in userData/politemall.json so Nova can answer offline.
@@ -109,8 +109,8 @@ export function lockDown(): void {
 }
 
 let signWin: BrowserWindow | null = null
-/** Opens PoliteMall in a Studyhall window, signed in if you were before. Sign in there yourself; once you're in,
- *  Studyhall reads your courses. `at` opens a page on the site instead of the home page. */
+/** Opens PoliteMall in an Armillary window, signed in if you were before. Sign in there yourself; once you're in,
+ *  Armillary reads your courses. `at` opens a page on the site instead of the home page. */
 export function openPoliteMall(at?: string): void {
   lockDown()
   const url = at && at.startsWith(LMS) ? at : `${LMS}/d2l/home`
@@ -480,7 +480,7 @@ async function doSync(): Promise<SchoolStatus> {
   return status
 }
 
-/** Checks PoliteMall every 8 hours while Studyhall is open (only once you've signed in). */
+/** Checks PoliteMall every 8 hours while Armillary is open (only once you've signed in). */
 export function startSchool(): void {
   if (OFFSCREEN) return
   const tick = (): void => {
@@ -563,7 +563,7 @@ const dueSoon = (c: SchoolCourse, days: number): { what: string; due: string; do
 /** What Nova's school tool answers: everything (no course), one course, or the modules matching `find`. */
 export function schoolText(course?: string, find?: string): string {
   const d = schoolData()
-  if (!d) return 'PoliteMall isn’t connected yet. They can sign in from Studyhall’s Settings → PoliteMall (their school Microsoft account; they sign in themselves).'
+  if (!d) return 'PoliteMall isn’t connected yet. They can sign in from Armillary’s Settings → PoliteMall (their school Microsoft account; they sign in themselves).'
   const age = Math.round((Date.now() - Date.parse(d.at)) / 60_000)
   const fresh = `(Read from PoliteMall ${age < 90 ? `${age} min` : `${Math.round(age / 60)} h`} ago.${status.state === 'signed-out' ? ' Their sign-in has run out: they can sign in again in Settings → PoliteMall.' : ''})`
   if (!course) {

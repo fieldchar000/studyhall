@@ -1,4 +1,4 @@
-// Copied from Roamies 0.1.41 by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies (tauri/sidecar/marks.mjs). Studyhall change: the marks are drawn in blue, not teal.
+// Copied from Roamies 0.1.41 by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies (tauri/sidecar/marks.mjs). Armillary change: the marks are drawn in blue, not teal.
 // Pen marks drawn on screen while talking (⌃⌥ held, macOS): each stroke is read as a circle, an underline, a line,
 // a scribble or a dot, and placed in the marked area, so the model hears what was pointed at as well as seeing it.
 // Strokes are [[x, y], ...] in global screen points; rect is the captured area [x, y, w, h] in the same points.

@@ -1,5 +1,5 @@
 // Tutor mode's lesson window: their deck, big, with a column beside it for Nova's cards, and the lesson's controls
-// (Next, Back, Pause, the slides seen so far, End). Studyhall shows the slides itself, from the file Nova read, so it
+// (Next, Back, Pause, the slides seen so far, End). Armillary shows the slides itself, from the file Nova read, so it
 // turns pages at once and knows where every word is: nothing in their browser or PowerPoint is touched.
 // The drawing (rings, arrows, cards) and the two Novas are on Nova's see-through layer over this window (ink.js).
 import { app, BrowserWindow, ipcMain, screen } from 'electron'

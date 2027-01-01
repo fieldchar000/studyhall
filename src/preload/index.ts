@@ -238,12 +238,21 @@ const api: Api = {
     tldr: (fresh) => ipcRenderer.invoke('gk:tldr', fresh),
     addSource: (kind, value) => ipcRenderer.invoke('gk:addSource', kind, value)
   },
+  workshop: {
+    state: () => ipcRenderer.invoke('workshop:state'),
+    finds: () => ipcRenderer.invoke('workshop:finds'),
+    add: (link) => ipcRenderer.invoke('workshop:add', link),
+    remove: (repo) => ipcRenderer.invoke('workshop:remove', repo),
+    save: (repo, on) => ipcRenderer.invoke('workshop:save', repo, on),
+    explain: (repo) => ipcRenderer.invoke('workshop:explain', repo)
+  },
   moneyMore: {
     receipt: () => ipcRenderer.invoke('money:receipt'),
     insights: () => ipcRenderer.invoke('money:insights')
   },
   chat: {
-    ask: (tag, id, question, context) => ipcRenderer.invoke('chat:ask', tag, id, question, context),
+    ask: (tag, id, question, context, model) => ipcRenderer.invoke('chat:ask', tag, id, question, context, model),
+    background: () => ipcRenderer.invoke('chat:background'),
     refresher: (tag, context) => ipcRenderer.invoke('chat:refresher', tag, context),
     weekRefresher: (weekId) => ipcRenderer.invoke('chat:weekRefresher', weekId),
     quiz: (text, title, moduleId) => ipcRenderer.invoke('chat:quiz', text, title, moduleId),
@@ -254,6 +263,20 @@ const api: Api = {
       const l = (_e: unknown, tag: string, text: string): void => cb(tag, text)
       ipcRenderer.on('chat:text', l)
       return () => ipcRenderer.removeListener('chat:text', l)
+    }
+  },
+  phonePrep: () => ipcRenderer.invoke('phone:prep'),
+  maker: {
+    make: (a) => ipcRenderer.invoke('maker:make', a),
+    change: (id, ask, model) => ipcRenderer.invoke('maker:change', id, ask, model),
+    undo: (id) => ipcRenderer.invoke('maker:undo', id),
+    spec: (id) => ipcRenderer.invoke('maker:spec', id),
+    explain: (id, given) => ipcRenderer.invoke('maker:explain', id, given),
+    share: (id) => ipcRenderer.invoke('maker:share', id),
+    onStage: (cb) => {
+      const l = (_e: unknown, s: string): void => cb(s)
+      ipcRenderer.on('maker:stage', l)
+      return () => ipcRenderer.removeListener('maker:stage', l)
     }
   },
   garden: {

@@ -1,4 +1,4 @@
-// The pen (hold Ctrl+Alt while talking, or Ctrl+Alt+B to mark and then type): Studyhall follows the cursor itself and
+// The pen (hold Ctrl+Alt while talking, or Ctrl+Alt+B to mark and then type): Armillary follows the cursor itself and
 // turns it into strokes, the way Roamies' Windows pen helper does (its ink.rs), so it never depends on Nova's
 // see-through layer receiving mouse events. A stroke is drawn while the left mouse button is held, so the mouse can
 // move between marks without drawing; a stroke that comes back round to itself "snaps shut" (a circle). Every stroke

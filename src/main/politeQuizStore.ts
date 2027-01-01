@@ -152,11 +152,11 @@ const escHtml = (s: string): string =>
     .replace(/'/g, '&#39;')
 
 const safeFileName = (s: string): string =>
-  String(s || 'Studyhall-Quiz')
+  String(s || 'Armillary-Quiz')
     .replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 100) || 'Studyhall-Quiz'
+    .slice(0, 100) || 'Armillary-Quiz'
 
 const fmtPdfDate = (iso?: string): string => {
   if (!iso) return ''
@@ -466,7 +466,7 @@ export async function exportQuizzesPdf(options: {
       ? loaded[0].course
         ? `${loaded[0].course} - ${loaded[0].title}`
         : loaded[0].title
-      : `Studyhall Quizzes (${loaded.length})`)
+      : `Armillary Quizzes (${loaded.length})`)
 
   const defaultBase = safeFileName(includeAnswers ? docTitle : `${docTitle} (Blank)`)
   const parentWin =

@@ -5,11 +5,18 @@ import { useSyncExternalStore } from 'react'
 interface MobileBridge {
   platform: 'android'
   fileSrc: (id: string) => string
+  /** what another app shared to this one (once) */
+  takeShared: () => Promise<{ text: string; subject: string; files: { name: string; path: string; type: string }[]; errors: string[] } | null>
+  /** opens the Claude app with this text */
+  askClaude: (text: string) => Promise<{ how: 'app' | 'web' }>
+  shareFile: (name: string, text: string) => Promise<void>
 }
 
 const bridge = (): MobileBridge | undefined => (window as unknown as { __studyhallMobile?: MobileBridge }).__studyhallMobile
 
 export const isPhoneApp = (): boolean => !!bridge()
+/** Things only the Android app can do (undefined on the PC). */
+export const phoneApp = bridge
 
 /** Where an <img>/<iframe> loads a stored file (material, exam paper or photo) from. */
 export function fileSrc(id: string, name = 'file'): string {

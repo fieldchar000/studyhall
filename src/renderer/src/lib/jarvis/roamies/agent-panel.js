@@ -1,6 +1,6 @@
 // Copied from Roamies 0.1.41 (showcase/roamies/agent-panel.js) by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies
-// Studyhall changes: the colours (your dark blue and light blue instead of teal); a closed card no longer catches
-// clicks; a Copy button for a draft ("> " lines) or code in the answer (copied by Studyhall: Roamie.panel.onCopy).
+// Armillary changes: the colours (your dark blue and light blue instead of teal); a closed card no longer catches
+// clicks; a Copy button for a draft ("> " lines) or code in the answer (copied by Armillary: Roamie.panel.onCopy).
 // The research card: when an answer comes from the web (a search or a fetched page) or turns into a list, it
 // streams into this card instead of the Roamie's speech bubble, as a one-line answer, points and the sites
 // it used, with full markdown (markdown.js). It opens where the drawn cards go (the next free spot from the left,

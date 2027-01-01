@@ -1,8 +1,8 @@
-// Assignments, prepared before you ask: about a week before one is due, Studyhall reads the brief on PoliteMall, finds
+// Assignments, prepared before you ask: about a week before one is due, Armillary reads the brief on PoliteMall, finds
 // the slides that matter in your modules, and has Claude lay out an outline and small dated steps. You write it; Claude
 // comments on your draft. PC only (PoliteMall and Claude live here); what it makes syncs to the phone (assignShared.ts).
 // Nothing is ever submitted or changed on PoliteMall, and quizzes are left alone.
-import { claudeBlocked, claudeChat } from './claude'
+import { backgroundSpent, claudeBlocked, claudeChat, inBackground } from './claude'
 import { ASSIGNMENT, assignNudges, noteCalled, openAssignments, planTitle, STEP, stepsOf, type AssignTask } from './assignShared'
 import { create, get, getDb, getSetting, list, setSetting, softDelete, update } from './db'
 import { docText } from './docText'
@@ -282,10 +282,10 @@ async function tick(): Promise<void> {
       mark.run(`assign:${n.key}`, new Date().toISOString())
       assignHooks.notify(n.title, n.body)
     }
-  if (working || claudeBlocked(getPrefs())) return
+  if (working || claudeBlocked(getPrefs()) || backgroundSpent()) return
   const next = openAssignments(now, 7).find((t) => !assignInfo(t.id) && !noteCalled(planTitle(t.title)) && now - (failed.get(t.id)?.at ?? 0) > 60 * 60_000)
   if (!next) return
-  await planAssignment(next.id)
+  await inBackground(() => planAssignment(next.id))
   const days = Math.round((Date.parse(next.due_at) - Date.now()) / DAY)
   assignHooks.notify(`Outline ready: ${next.title}`, `Due ${days < 1 ? 'soon' : `in ${days} day${days > 1 ? 's' : ''}`}. The brief, your slides that help, and small steps are laid out.`)
 }

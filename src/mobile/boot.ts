@@ -22,7 +22,7 @@ async function boot(): Promise<void> {
     setTimeout(uiStarted, 700) // (the screen is drawn: a reminder tapped to open the app can go to its quiz)
   } catch (e) {
     console.error(e)
-    if (status) status.textContent = `Studyhall couldn’t start: ${e instanceof Error ? e.message : String(e)}`
+    if (status) status.textContent = `Armillary couldn’t start: ${e instanceof Error ? e.message : String(e)}`
   }
 }
 

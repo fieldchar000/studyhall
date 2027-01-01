@@ -90,7 +90,7 @@ export function createTray(iconPath: string, a: TrayActions): void {
   actions = a
   idleIcon = nativeImage.createFromPath(iconPath).resize({ width: 32, height: 32 })
   tray = new Tray(idleIcon)
-  tray.setToolTip('Studyhall')
+  tray.setToolTip('Armillary')
   tray.on('click', () => actions.show())
 }
 
@@ -104,7 +104,7 @@ export function updateTray(state: TimerState, remainingMs: number): void {
   if (!tray) return
   const active = state.running || remainingMs < state.durationMs
   const label = active ? `${PHASE_LABEL[state.phase]} ${fmt(remainingMs)}${state.running ? '' : ' (paused)'}` : 'Timer ready'
-  tray.setToolTip(`Studyhall — ${label}`)
+  tray.setToolTip(`Armillary — ${label}`)
 
   // Only rebuild the icon/menu when the minute or state changes.
   const minutes = Math.min(99, Math.ceil(remainingMs / 60_000))
@@ -121,7 +121,7 @@ export function updateTray(state: TimerState, remainingMs: number): void {
 
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Open Studyhall', click: actions.show },
+      { label: 'Open Armillary', click: actions.show },
       { label: 'Focus room', click: actions.openFocus },
       { label: 'Spotify player', click: actions.openSpotify },
       { label: 'Brief Bauer (voice)…', click: actions.brief },
@@ -130,7 +130,7 @@ export function updateTray(state: TimerState, remainingMs: number): void {
       { label: state.running ? 'Pause timer' : active ? 'Resume timer' : 'Start focus', click: actions.toggleTimer },
       { label: 'Skip to next phase', click: actions.skip, enabled: active || state.phase !== 'focus' },
       { type: 'separator' },
-      { label: 'Quit Studyhall', click: actions.quit }
+      { label: 'Quit Armillary', click: actions.quit }
     ])
   )
 }

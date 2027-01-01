@@ -1,6 +1,7 @@
 // Minimal in-app navigation (no router library needed for a desktop app).
 
 import { useSyncExternalStore } from 'react'
+import type { QuizAsk } from '../../../main/recallQuiz'
 import { api } from './data'
 import { setDrawer } from './platform'
 
@@ -13,7 +14,10 @@ export type Route =
   | { name: 'project'; id: string }
   | { name: 'modules' }
   | { name: 'materials' }
-  | { name: 'recall' }
+  | { name: 'recall'; ask?: QuizAsk }
+  | { name: 'courses'; module?: string; week?: string }
+  | { name: 'explore'; id?: string }
+  | { name: 'make'; id?: string; module?: string; week?: string; ask?: string }
   | { name: 'guides' }
   | { name: 'garden' }
   | { name: 'assignments'; id?: string }
@@ -46,6 +50,7 @@ export type Route =
   | { name: 'exams' }
   | { name: 'briefing' }
   | { name: 'feeds' }
+  | { name: 'workshop' }
   | { name: 'reading' }
   | { name: 'codex' }
   | { name: 'forecasts' }
@@ -99,7 +104,7 @@ export function useRoute(): Route {
 }
 
 /** Pages that need no id: the tray, notifications and Bauer can open these by name. */
-export const SIMPLE_PAGES = ['focus', 'home', 'brain', 'tasks', 'inbox', 'politemall', 'money', 'people', 'partner', 'journal', 'review', 'trends', 'modules', 'materials', 'notes', 'timetable', 'flashcards', 'habits', 'stats', 'recall', 'guides', 'garden', 'assignments', 'exams', 'projects', 'library', 'mindmaps', 'grades', 'videos', 'settings', 'bauer', 'nova', 'novahome']
+export const SIMPLE_PAGES = ['focus', 'home', 'brain', 'tasks', 'inbox', 'politemall', 'money', 'people', 'partner', 'journal', 'review', 'trends', 'courses', 'explore', 'make', 'modules', 'materials', 'notes', 'timetable', 'flashcards', 'habits', 'stats', 'recall', 'guides', 'garden', 'assignments', 'exams', 'projects', 'library', 'mindmaps', 'grades', 'videos', 'settings', 'bauer', 'nova', 'novahome']
 
 // The tray menu and notifications can ask for a page.
 api.app.onNavigate((page) => {

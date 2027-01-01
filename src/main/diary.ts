@@ -15,7 +15,7 @@ const ymd = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${
 type Entry = { id: string; date: string; mood: number | null; energy: number | null; sleep_hours: number | null; gratitude: string; content: string; tags: string; title: string; details: string }
 export type Thread = { about: string; ask: string; on: string }
 
-/** What Studyhall already knows about a day: what was on, done, focused, recalled and spent. */
+/** What Armillary already knows about a day: what was on, done, focused, recalled and spent. */
 export function dayFacts(day = new Date()): string[] {
   const start = new Date(day)
   start.setHours(0, 0, 0, 0)

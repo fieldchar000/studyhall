@@ -1,6 +1,6 @@
 // Oculus Dei: God's Eye View (github.com/bilawalsidhu/gods-eye-view, MIT, by Bilawal Sidhu) —
-// a live 3D globe of flights, satellites, earthquakes and more — inside Studyhall.
-// It's a web app with its own small local server, so Studyhall keeps a private copy of it and
+// a live 3D globe of flights, satellites, earthquakes and more — inside Armillary.
+// It's a web app with its own small local server, so Armillary keeps a private copy of it and
 // of Node.js (the engine it runs on) in the app data folder, starts the server on this PC only
 // (127.0.0.1), and shows it in a view laid over the Oculus Dei page. Nothing here is needed by
 // the rest of the app; removing it frees the disk space again.
@@ -17,7 +17,7 @@ import { getSetting, setSetting } from './db'
 import { applyPacks } from './oculusPacks'
 
 const REPO = 'bilawalsidhu/gods-eye-view'
-const PINNED = 'f0a1b22dc82c6c5cd9690d07c1cdb297818da86f' // the version tested with Studyhall (and its Singapore pack)
+const PINNED = 'f0a1b22dc82c6c5cd9690d07c1cdb297818da86f' // the version tested with Armillary (and its Singapore pack)
 const NODE_VERSION = '24.19.0' // God's Eye View needs Node >=24.14 <25
 const NODE_DIR = `node-v${NODE_VERSION}-win-x64`
 const PARTITION = 'persist:oculus'
@@ -211,7 +211,7 @@ export const removeOculus = (): Promise<OculusState> =>
     set({ phase: 'absent', version: undefined, url: undefined, updateAvailable: undefined, message: undefined })
   })
 
-// ---------- Studyhall's additions (Singapore) and your keys for them ----------
+// ---------- Armillary's additions (Singapore) and your keys for them ----------
 
 async function usePacks(dir: string): Promise<void> {
   const r = await applyPacks(dir).catch(() => ({ applied: [] as string[], skipped: ['Singapore traffic cameras'] }))

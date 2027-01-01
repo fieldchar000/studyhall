@@ -181,6 +181,60 @@ async function main() {
   await sleep(1500)
   shot('7-settings')
 
+  // Courses and the Explorer: a 3D model opens with its parts.
+  await page.ev(`[...document.querySelectorAll('[role=tab]')].find(b => b.textContent === 'Study')?.click(); true`)
+  await sleep(1000)
+  await page.ev(`[...document.querySelectorAll('aside nav button')].find(b => b.textContent.trim().startsWith('Courses'))?.click(); true`)
+  await sleep(2000)
+  shot('7a-courses')
+  const explorer = await page.ev(`(async () => {
+    const press = (t) => { const b = [...document.querySelectorAll('button')].filter((x) => !x.closest('aside')).find((x) => x.textContent.trim().startsWith(t)); b?.click(); return !!b }
+    press('All pages')
+    await new Promise((r) => setTimeout(r, 500))
+    const a = press('Explorer')
+    await new Promise((r) => setTimeout(r, 2500))
+    const b = press('Heart')
+    await new Promise((r) => setTimeout(r, 9000))
+    return [a, b, !!document.querySelector('.explore-stage canvas')]
+  })()`)
+  check('The Explorer opens a 3D model', explorer?.every(Boolean), JSON.stringify(explorer))
+  shot('7b-explorer')
+
+  // Quizzes answered in the notification itself (StudyPack.java), the widget, and sharing to the app.
+  adbQuiet('shell', 'pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS')
+  const P = `window.Capacitor.registerPlugin('StudyPhone')`
+  const qs = [1, 2].map((n) => ({ id: 'smoke-' + n, q: 'Question ' + n + ': which one is right?', o: ['First', 'Second', 'Third'], a: 0 }))
+  const pack = JSON.stringify({ nudges: [{ at: Date.now() + 3600e3, title: 'Quick one: Smoke test', qs, ask: null }], widget: { classes: [], due: [], qs } })
+  const sent = await page.ev(`${P}.setPack({ json: ${JSON.stringify(pack)} }).then(() => ${P}.takeAnswers()).then(() => ${P}.test()).then(() => 'ok', (e) => 'error: ' + e.message)`)
+  /** Presses the middle of the first thing on the screen with exactly this text. */
+  const pressText = (text) => {
+    adbQuiet('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
+    const m = new RegExp(`text="${text}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i').exec(adbQuiet('shell', 'cat', '/sdcard/ui.xml'))
+    if (!m) return false
+    adb('shell', 'input', 'tap', String((+m[1] + +m[3]) / 2), String((+m[2] + +m[4]) / 2))
+    return true
+  }
+  await sleep(6000)
+  adbQuiet('shell', 'cmd', 'statusbar', 'expand-notifications')
+  await sleep(1500)
+  shot('7c-quiz-notification')
+  const first = pressText('A')
+  await sleep(1500)
+  const second = pressText('B')
+  await sleep(1500)
+  shot('7d-quiz-score')
+  adbQuiet('shell', 'cmd', 'statusbar', 'collapse')
+  const answers = await page.ev(`${P}.takeAnswers().then((r) => r.json, (e) => 'error: ' + e.message)`)
+  check('A quiz is answered inside the notification', sent === 'ok' && first && second && /smoke-1","right":true/.test(answers) && /smoke-2","right":false/.test(answers), `${sent} ${first} ${second} ${answers}`)
+  check('The home-screen widget is offered', /StudyWidget/.test(adbQuiet('shell', 'dumpsys', 'appwidget')))
+  adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`, '-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', 'https://example.com/reading')
+  await sleep(3500)
+  shot('7e-share')
+  const shared = await page.ev(`document.body.innerText.includes('Save to a module') && [...document.querySelectorAll('input')].some((x) => x.value.includes('example.com'))`)
+  check('Something shared from another app arrives', shared)
+  await page.ev(`[...document.querySelectorAll('button')].find((b) => /^(Cancel|Close|Not now)$/.test(b.textContent.trim()))?.click(); true`)
+  await sleep(600)
+
   // Voice ("Hey Bauer"): model download, the listening service and its notification.
   adbQuiet('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO')
   adbQuiet('shell', 'pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS')

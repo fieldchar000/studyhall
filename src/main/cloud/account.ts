@@ -139,7 +139,7 @@ async function afterSignIn(userId: string): Promise<void> {
   const linked = getSetting<string>('cloud_user_id')
   if (linked && linked !== userId) {
     await supabase().auth.signOut({ scope: 'local' })
-    throw new Error('This PC is already linked to a different Studyhall account. Sign in with that one.')
+    throw new Error('This PC is already linked to a different Armillary account. Sign in with that one.')
   }
   if (!linked) {
     adoptLocalData(userId)

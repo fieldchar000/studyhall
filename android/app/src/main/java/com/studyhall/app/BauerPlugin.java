@@ -41,7 +41,7 @@ import java.util.zip.ZipInputStream;
 
 /**
  * The app's side of "Hey Bauer" on Android: download the offline wake-word model, start/stop
- * the listening service, listen once with Android's own speech recogniser while Studyhall is
+ * the listening service, listen once with Android's own speech recogniser while Armillary is
  * open, and hand over briefings that were written down while it was closed.
  */
 @CapacitorPlugin(
@@ -61,7 +61,7 @@ public class BauerPlugin extends Plugin {
     @Override
     public void load() {
         foreground = true; // plugins load while the app is starting in front
-        // While Studyhall is open, the service hands the wake word to the app.
+        // While Armillary is open, the service hands the wake word to the app.
         BauerService.wakeHandler = () -> {
             if (!foreground || !hasListeners("wake")) return false;
             notifyListeners("wake", new JSObject());
@@ -208,7 +208,7 @@ public class BauerPlugin extends Plugin {
     @PermissionCallback
     private void afterMicForStart(PluginCall call) {
         if (getPermissionState("microphone") != PermissionState.GRANTED) {
-            call.reject("Studyhall needs the microphone to hear “Hey Bauer”.");
+            call.reject("Armillary needs the microphone to hear “Hey Bauer”.");
             return;
         }
         if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
@@ -234,7 +234,7 @@ public class BauerPlugin extends Plugin {
             ContextCompat.startForegroundService(getContext(), i);
             call.resolve();
         } catch (Exception e) {
-            call.reject("Android wouldn’t let Studyhall listen in the background: " + e.getMessage());
+            call.reject("Android wouldn’t let Armillary listen in the background: " + e.getMessage());
         }
     }
 
@@ -263,7 +263,7 @@ public class BauerPlugin extends Plugin {
 
     @PermissionCallback
     private void afterMicForListen(PluginCall call) {
-        if (getPermissionState("microphone") != PermissionState.GRANTED) call.reject("Studyhall needs the microphone for voice briefings.");
+        if (getPermissionState("microphone") != PermissionState.GRANTED) call.reject("Armillary needs the microphone for voice briefings.");
         else reallyListen(call);
     }
 
@@ -367,7 +367,7 @@ public class BauerPlugin extends Plugin {
                                 why = "nothing";
                                 break;
                             case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
-                                why = "Studyhall needs the microphone for voice briefings.";
+                                why = "Armillary needs the microphone for voice briefings.";
                                 break;
                             case SpeechRecognizer.ERROR_NETWORK:
                             case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
@@ -436,7 +436,7 @@ public class BauerPlugin extends Plugin {
         });
     }
 
-    // ---------- Briefings written down while Studyhall was closed ----------
+    // ---------- Briefings written down while Armillary was closed ----------
 
     private JSONArray pendingItems(boolean clear) {
         SharedPreferences p = getContext().getSharedPreferences(BauerService.PREFS, Context.MODE_PRIVATE);
@@ -470,7 +470,7 @@ public class BauerPlugin extends Plugin {
         Context c = getContext();
         String pkg = c.getPackageName();
         Intent[] tries = new Intent[] {
-            new Intent().setComponent(new ComponentName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")).putExtra("package_name", pkg).putExtra("package_label", "Studyhall"),
+            new Intent().setComponent(new ComponentName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")).putExtra("package_name", pkg).putExtra("package_label", "Armillary"),
             new Intent().setComponent(new ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")),
             new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg))
         };

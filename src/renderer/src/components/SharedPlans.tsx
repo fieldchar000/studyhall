@@ -1,4 +1,4 @@
-// Partner → Plans: share the plans board with your partner's Studyhall account, so you both
+// Partner → Plans: share the plans board with your partner's Armillary account, so you both
 // see and edit the same list of date ideas and plans (each of you shares yours; the board
 // shows both).
 

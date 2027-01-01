@@ -2,7 +2,7 @@
 //  • sherpa-onnx (Apache-2.0): the speech toolkit, a native add-on from npm (sherpa-onnx-win-x64).
 //  • Parakeet TDT 0.6B v3 (NVIDIA, CC-BY-4.0): writes down what you say, with punctuation (~0.3 s).
 //  • A 3 MB keyword spotter (zipformer, GigaSpeech): listens for "Hey <name>" all the time, cheaply.
-// Everything is downloaded once into Studyhall's folder and checked against published fingerprints.
+// Everything is downloaded once into Armillary's folder and checked against published fingerprints.
 
 import { app, type WebContents } from 'electron'
 import { createHash } from 'node:crypto'
@@ -193,7 +193,7 @@ export function loadAddon(): Addon {
   return addon
 }
 
-/** Free the models (Studyhall closed to the tray, or ears removed). */
+/** Free the models (Armillary closed to the tray, or ears removed). */
 export function unloadEars(): void {
   spotter = null
   spotStream = null

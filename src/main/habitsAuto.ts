@@ -1,4 +1,4 @@
-// Habits that tick themselves: doing the thing in Studyhall ticks the habit that's about it, if you have one.
+// Habits that tick themselves: doing the thing in Armillary ticks the habit that's about it, if you have one.
 //  • a recall quiz → a habit about studying, revising, recall or quizzes
 //  • a focus session of 15 minutes or more → focus, deep work or study
 //  • the evening diary → journal, diary or reflecting

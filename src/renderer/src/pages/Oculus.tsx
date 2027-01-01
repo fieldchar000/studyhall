@@ -1,5 +1,5 @@
 // Oculus Dei: God's Eye View — a live 3D globe of flights, satellites, launches, earthquakes and
-// more — inside Studyhall. The globe itself is a separate view laid over this page by the main
+// more — inside Armillary. The globe itself is a separate view laid over this page by the main
 // process (it can't be framed), so this page only measures where it goes and shows the
 // install/start screens around it.
 
@@ -64,7 +64,7 @@ export function OculusPage(): React.JSX.Element {
   if (isPhoneApp()) {
     return (
       <Shell>
-        <p className="text-sm text-cyan-100/70">Oculus Dei runs a live globe server on your laptop, so it lives in Studyhall on your PC.</p>
+        <p className="text-sm text-cyan-100/70">Oculus Dei runs a live globe server on your laptop, so it lives in Armillary on your PC.</p>
       </Shell>
     )
   }
@@ -122,7 +122,7 @@ export function OculusPage(): React.JSX.Element {
           <div className="h-1 w-80 max-w-full overflow-hidden rounded bg-white/10">
             <div className="h-full w-1/3 animate-[oculus-scan_1.6s_ease-in-out_infinite] bg-gradient-to-r from-cyan-400 to-lime-300" />
           </div>
-          {s.phase === 'installing' && <p className="text-xs text-cyan-100/50">This takes a few minutes the first time. You can keep using Studyhall meanwhile.</p>}
+          {s.phase === 'installing' && <p className="text-xs text-cyan-100/50">This takes a few minutes the first time. You can keep using Armillary meanwhile.</p>}
         </div>
       )}
       {s.phase === 'stopped' && <p className="font-mono text-sm text-cyan-200">&gt; Starting…</p>}
@@ -161,7 +161,7 @@ function SingaporePanel({ s, onClose }: { s: OculusState; onClose: () => void })
               : 'Right now: the Woodlands Causeway and Tuas Second Link checkpoint cameras (the free feed, updated about hourly). Add a free LTA DataMall key below for all ~90 expressway cameras, refreshed every few minutes.'}{' '}
             Turn on <b>CCTV</b> in Data layers, then fly to Singapore (LOCATION → “Singapore”).
           </p>
-          {s.packsSkipped?.length ? <p className="mt-1 text-xs text-danger">This version of God’s Eye View changed where cameras are added, so Studyhall left it alone. Update Studyhall to get them back.</p> : null}
+          {s.packsSkipped?.length ? <p className="mt-1 text-xs text-danger">This version of God’s Eye View changed where cameras are added, so Armillary left it alone. Update Armillary to get them back.</p> : null}
         </div>
         <div>
           <div className="font-semibold">LTA DataMall key {s.ltaKey && <span className="text-ok">· saved</span>}</div>

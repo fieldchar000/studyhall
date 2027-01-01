@@ -1,4 +1,4 @@
-// The Claude chat that slides in beside whatever you're studying (Ctrl+J). It knows the page and what you highlighted;
+// The Claude chat over whatever you're studying (Ctrl+J): a window you can move, resize, pin to the side or shrink. It knows the page and what you highlighted;
 // an answer can be kept as a note or turned into quiz questions. "Mind went blank" gives a one-minute refresher, kept
 // as a note so it's on your phone too. (main/studyChat.ts; PC only, where Claude runs)
 
@@ -9,10 +9,12 @@ import type { Module, Note } from '@shared/types'
 import type { ChatContext, ChatThread, ChatTurn } from '../../../main/studyChat'
 import { api, db, useLive } from '@/lib/data'
 import { docToNote } from '@/lib/importDoc'
+import { make, wantsPage } from '@/lib/maker'
 import { navigate, useRoute } from '@/lib/nav'
 import { NOTE_EXTENSIONS } from '@/lib/noteSchema'
 import { isPhoneApp } from '@/lib/platform'
-import { askInChat, chatContext, openChat, setSelection, toggleChat, useChatState, wentBlank } from '@/lib/studyChat'
+import { askInChat, chatContext, openChat, pinChat, setSelection, shrinkChat, toggleChat, useChatState, wentBlank } from '@/lib/studyChat'
+import { ModelPick, UsageBars, useChatModel, useFloating } from './ChatWindow'
 import { Icon } from './ui'
 
 /** Markdown shown safely: through the notes' own format, which drops anything that isn't text, lists or tables. */
@@ -35,7 +37,7 @@ export async function saveMarkdown(title: string, text: string, moduleId: string
 }
 export const refresherTopic = (c: Pick<ChatContext, 'title' | 'section'>): string => (c.section && c.section !== c.title ? `${c.section} (${c.title})` : c.title).slice(0, 110)
 
-type Item = ChatTurn & { refresher?: string; note?: string }
+type Item = ChatTurn & { refresher?: string; note?: string; used?: string }
 
 export function StudyChat(): React.JSX.Element | null {
   const route = useRoute()
@@ -132,6 +134,9 @@ function Panel(): React.JSX.Element {
   const end = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLTextAreaElement>(null)
   const busyRef = useRef(false)
+  const win = useRef<HTMLElement>(null)
+  const floating = useFloating(win, !st.side && !st.min)
+  const [model, setModel] = useChatModel()
 
   useEffect(() => void box.current?.focus(), [])
   useEffect(() => api.chat.onText((tag, t) => setBusy((b) => (b?.tag === tag ? { ...b, got: b.got + t } : b))), [])
@@ -151,16 +156,32 @@ function Panel(): React.JSX.Element {
   }
   const ask = async (q: string): Promise<void> => {
     if (!q.trim()) return
+    // "Visualise osmosis for me": that's a page, not a chat answer.
+    if (wantsPage(q)) {
+      setText('')
+      const c = await chatContext()
+      navigate({ name: 'make', ask: q.trim(), module: c.moduleId ?? undefined })
+      return void make({ ask: q.trim(), moduleId: c.moduleId ?? null, weekId: null, model })
+    }
     const tag = start('Thinking…')
     if (!tag) return
     try {
       const c = await chatContext()
       setItems((x) => [...x, { who: 'me', text: q.trim(), quote: c.selection?.slice(0, 400) || undefined, at: Date.now() }])
       setText('')
-      const t: ChatThread = await api.chat.ask(tag, thread, q, c)
+      const before = (await api.claude.status()).usage
+      const t: ChatThread = await api.chat.ask(tag, thread, q, c, model)
+      const said = t.turns[t.turns.length - 1]
       setThread(t.id)
-      setItems((x) => [...x, t.turns[t.turns.length - 1]])
+      setItems((x) => [...x, said])
       setSelection('')
+      // What it took, read off your real meter (it moves in whole points).
+      void api.claude.refreshUsage().then((s) => {
+        const a = before?.fiveHour
+        const b = s.usage?.fiveHour
+        if (a == null || b == null || b < a) return
+        setItems((x) => x.map((i) => (i.at === said.at && i.who === 'claude' ? { ...i, used: b - a < 1 ? 'under 1%' : `${Math.round(b - a)}%` } : i)))
+      })
     } catch (e) {
       setError(clean(e))
       setItems((x) => (x[x.length - 1]?.who === 'me' ? x.slice(0, -1) : x))
@@ -218,9 +239,16 @@ function Panel(): React.JSX.Element {
     box.current?.focus()
   }
 
+  if (st.min)
+    return (
+      <button className="chat-bubble" aria-label="Open the chat" title="Open the chat (Ctrl+J)" onClick={() => shrinkChat(false)}>
+        <Icon name="chat" size={22} />
+        {busy && <i />}
+      </button>
+    )
   return (
-    <aside className="study-chat" aria-label="Chat with Claude" data-still>
-      <header>
+    <aside ref={win} className={`study-chat ${st.side ? '' : 'floating'}`} style={floating.style} aria-label="Chat with Claude" data-still>
+      <header {...floating.handle}>
         <b className="min-w-0 flex-1 truncate">{st.place ? st.place.title : 'Ask Claude'}</b>
         <button title="Earlier chats" aria-label="Earlier chats" onClick={() => (list ? setList(null) : void api.chat.threads().then(setList))}>
           <Icon name="list" size={16} />
@@ -228,10 +256,17 @@ function Panel(): React.JSX.Element {
         <button title="New chat" aria-label="New chat" onClick={fresh}>
           <Icon name="plus" size={16} />
         </button>
+        <button title={st.side ? 'Let it float' : 'Pin to the side'} aria-label={st.side ? 'Let it float' : 'Pin to the side'} onClick={() => pinChat(!st.side)}>
+          <Icon name={st.side ? 'popout' : 'sidebar'} size={16} />
+        </button>
+        <button title="Shrink to a button" aria-label="Shrink to a button" onClick={() => shrinkChat()}>
+          <Icon name="minus" size={16} />
+        </button>
         <button title="Close (Ctrl+J)" aria-label="Close" onClick={() => openChat(false)}>
           <Icon name="x" size={16} />
         </button>
       </header>
+      <UsageBars model={<ModelPick value={model} onChange={setModel} />} />
       {list ? (
         <div className="study-chat-log">
           {!list.length && <p className="text-muted">No earlier chats yet.</p>}
@@ -359,6 +394,7 @@ function Answer({ t, title, modules, moduleId, onFresh }: { t: Item; title: stri
           </button>
         )}
         {said && <span>{said}</span>}
+        {t.used && <span title="Read off your real meter, so other Claude use at the same moment counts too">{t.used} of this 5 hours</span>}
       </div>
       {pick && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px]">

@@ -260,7 +260,7 @@ function send(cmd: VoiceCommand): void {
   win.webContents.send('voice:command', cmd)
 }
 
-/** True while Studyhall is closed to the tray and "Bauer only while Studyhall is open" is on. */
+/** True while Armillary is closed to the tray and "Bauer only while Armillary is open" is on. */
 let suspended = false
 /** Nova's new ears are installed (Parakeet + "Hey <name>"); kept up to date by syncVoiceWindow. */
 let earsReady = false
@@ -279,7 +279,7 @@ const wakeConfig = (): {
   }
 }
 
-/** Studyhall closed (to the tray) or opened again: stop or restart listening for "Hey Bauer". */
+/** Armillary closed (to the tray) or opened again: stop or restart listening for "Hey Bauer". */
 export function setVoiceSuspended(on: boolean): void {
   if (suspended === on) return
   suspended = on
@@ -289,7 +289,7 @@ export function setVoiceSuspended(on: boolean): void {
   }
   if (on) {
     stopKeys()
-    unloadEars() // frees Parakeet's memory while Studyhall is closed
+    unloadEars() // frees Parakeet's memory while Armillary is closed
     unloadMouth()
   } else startKeys()
   syncVoiceWindow()
@@ -422,7 +422,7 @@ export const talkKeyHooks = {
 let clicksWanted = false
 /** The pen is on: the key helper reports the mouse buttons (it draws while the left one is held). */
 /** Other apps' sound quieter while you hold the talk key (nova-keys does it with Windows' per-app volume and puts
- *  every volume back when you let go, or if Studyhall closes). Never in automated tests. */
+ *  every volume back when you let go, or if Armillary closes). Never in automated tests. */
 let ducked = false
 function duck(on: boolean): void {
   if (on && (getPrefs().novaDuck === false || process.env.STUDYHALL_OFFSCREEN === '1')) return

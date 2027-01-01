@@ -1,10 +1,10 @@
-// Nova and your study files (the HTML lessons, notes and quizzes in Studyhall's library):
+// Nova and your study files (the HTML lessons, notes and quizzes in Armillary's library):
 //  • findMaterials: which file you mean ("my week 3 PNS notes")
 //  • readMaterial: its text (slides and notes) and the quiz questions already in it
 //  • saveFlashcards: questions you missed, as a deck
 // Your HTML study files are little apps: their quizzes live as data inside the page's code. The questions are pulled
 // out by reading that data as plain values (strings, numbers, lists): the file's code is never run here. The slide text
-// is read in a hidden, sandboxed window with no internet and no Studyhall access, so the page builds itself as it
+// is read in a hidden, sandboxed window with no internet and no Armillary access, so the page builds itself as it
 // does when you open it, and only its text comes back.
 
 import { app, BrowserWindow, session } from 'electron'

@@ -4,10 +4,10 @@ import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'com.studyhall.app',
-  appName: 'Studyhall',
+  appName: 'Armillary',
   webDir: 'out/mobile',
   android: {
-    backgroundColor: '#0f1311'
+    backgroundColor: '#070d24'
   }
 }
 

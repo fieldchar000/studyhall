@@ -1,7 +1,7 @@
 // The illustration kit for Nova's scene cards: Bioicons (https://bioicons.com, by Simon Dürr and contributors), about
 // 2,800 free science drawings (cells, receptors, neurons, organs, drugs, lab things), each under CC0, MIT or a Creative
 // Commons licence. Nothing is bundled: the list of drawings is read once from the project's GitHub and kept, and each
-// drawing is fetched the first time Nova uses it and kept too (in Studyhall's data folder), so it works offline after.
+// drawing is fetched the first time Nova uses it and kept too (in Armillary's data folder), so it works offline after.
 // A CC BY drawing's author and licence show on the card. Drawings are only ever shown as pictures (an SVG in an
 // <img> never runs code), and anything that could reach outside the file is stripped first.
 

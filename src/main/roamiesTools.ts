@@ -4,7 +4,7 @@
 // (with Roamies' safety rules), draw (rings, labels, cards, walkthroughs that wait for your click, buttons, typing),
 // see_photo, web_search, web_fetch, plan_steps, the promises list (remember_commitment, update_commitment,
 // snooze_reminder, list_commitments, show_list), forget_fact and focus.
-// This file is Studyhall's side: it gives tools.mjs what Roamies' app gives it (its hands helper, the overlay, a
+// This file is Armillary's side: it gives tools.mjs what Roamies' app gives it (its hands helper, the overlay, a
 // yes/no question, the promises store), and turns each tool into one of Nova's (Agent SDK) tools.
 
 import { app, BrowserWindow, clipboard, desktopCapturer, nativeImage, shell, type WebContents } from 'electron'
@@ -285,7 +285,7 @@ inkHooks.event = (msg) => {
 /** Roamies' tools, made once (the promises store and the helper are shared by every conversation). */
 export function roamies(): Promise<Any> {
   booting ??= (async () => {
-    // Where Roamies keeps promises and facts: Studyhall's own Nova folder (a test copy uses its own data folder).
+    // Where Roamies keeps promises and facts: Armillary's own Nova folder (a test copy uses its own data folder).
     // (A test copy keeps its own, separate from your real Nova folder.)
     process.env.ROAMIES_DATA_DIR = join(app.getPath('userData'), OFFSCREEN ? 'nova-test' : 'nova')
     // The hands helper: never in automated tests, which must not touch your real windows.
@@ -352,7 +352,7 @@ export function roamies(): Promise<Any> {
       workdir: homedir(),
       pointScale: () => 'pixels',
       skipAllow: () => false,
-      // Pictures of the lesson you have open (https://lesson.studyhall.app/…) come from Studyhall itself.
+      // Pictures of the lesson you have open (https://lesson.studyhall.app/…) come from Armillary itself.
       photoFetch: lessonFetch,
       shotBusy: async (file: string) => busyCells(nativeImage.createFromPath(file)),
       iconFetch: (id: string) => illustration(id),
@@ -425,7 +425,7 @@ async function startAgents(): Promise<void> {
   wantsAgentFull = wants
   const safety = await import('./roamies/safety.mjs')
   agents = createAgents({
-    // Each agent is its own Node process (Studyhall's own runtime, as plain Node), so a heavy one never slows Nova.
+    // Each agent is its own Node process (Armillary's own runtime, as plain Node), so a heavy one never slows Nova.
     fork: (mod: string, args: string[], opts: Any) => fork(mod, args, { ...opts, env: { ...opts.env, ELECTRON_RUN_AS_NODE: '1' } }),
     ui: (m: Any) => {
       if (m.kind === 'agents') agentsUi(m.e)
@@ -553,7 +553,7 @@ export function roamiesAbort(): void {
   toolsStopped()
 }
 
-/** Automated tests: a picture of the test slide window (if a test opened one) or Studyhall's own hidden window. */
+/** Automated tests: a picture of the test slide window (if a test opened one) or Armillary's own hidden window. */
 export async function testWindowShot(): Promise<{ data: string; title: string; width: number; height: number } | null> {
   const wins = BrowserWindow.getAllWindows()
   const w = wins.find((x) => x.getTitle().startsWith('Nova test')) ?? wins.find((x) => x.webContents.getURL().endsWith('index.html'))
@@ -595,7 +595,7 @@ export async function roamiesSdkTools(tool: Tool, skip: Set<string>, onSlow: (na
         if (parsed && !parsed.success) return { content: [{ type: 'text', text: `That call doesn't fit: ${parsed.error.issues.slice(0, 6).map((i: Any) => `${i.path.join('.')}: ${i.message}`).join('; ')}` }], isError: true }
         if (parsed?.success) input = parsed.data
         // Automated tests never touch your real PC: nothing is opened, run, read from your files or captured from
-        // your screen (a screenshot shows Studyhall's own hidden test window instead).
+        // your screen (a screenshot shows Armillary's own hidden test window instead).
         // (Automated tests: read_window reads only a hidden test page of the test's own, titled "Nova test…", never yours.)
         if (OFFSCREEN && t.name === 'read_window') {
           const tw = BrowserWindow.getAllWindows().find((w) => w.getTitle().startsWith('Nova test'))

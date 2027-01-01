@@ -1,5 +1,5 @@
 // Copied from Roamies 0.1.41 (showcase/roamies/agent-tools.js) by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies
-// Studyhall changes: only the colours (your dark blue and light blue instead of teal).
+// Armillary changes: only the colours (your dark blue and light blue instead of teal).
 // Tool-call performances for the sidekick: how long each tool plays, its sounds, and its face (mouth, brows and where
 // it looks). What it's doing shows on the task tag under it (agent.js), so nothing else is drawn. The agent layer runs
 // them via agent.tool().

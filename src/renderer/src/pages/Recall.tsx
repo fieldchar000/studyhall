@@ -3,11 +3,12 @@
 // modules and weeks, and go. Multiple choice is marked at once; a short answer is marked by Nova on the PC, or by
 // you against the model answer on the phone. What you miss comes back sooner. (main/recallQuiz.ts)
 import { useEffect, useMemo, useState } from 'react'
-import type { RecallOverview, RecallQ, RecallSize, RecallSource } from '../../../main/recallQuiz'
+import type { QuizAsk, RecallOverview, RecallQ, RecallSize, RecallSource } from '../../../main/recallQuiz'
 import { earned } from '@shared/garden'
 import { Icon } from '@/components/ui'
 import { api, useLive } from '@/lib/data'
 import { navigate } from '@/lib/nav'
+import { AskInClaude } from '@/components/PhoneBits'
 import { isPhoneApp } from '@/lib/platform'
 
 type Grade = 'got' | 'partly' | 'missed'
@@ -16,7 +17,7 @@ const SIZE_LABEL: Record<RecallSize, string> = { micro: 'Quick · 3', short: 'Sh
 const SOURCE_LABEL: Record<RecallSource, string> = { both: 'Worksheets + content', worksheet: 'Worksheets only', content: 'Content only' }
 type WeekMode = 'all' | 'latest' | 'upto'
 
-export function RecallPage(): React.JSX.Element {
+export function RecallPage({ ask }: { ask?: QuizAsk }): React.JSX.Element {
   const phone = isPhoneApp()
   const { data: ov } = useLive(['quiz_questions', 'exam_papers', 'paper_attempts'], () => api.recall.overview(), [])
   const [status, setStatus] = useState<Awaited<ReturnType<typeof api.recall.status>> | null>(null)
@@ -54,6 +55,14 @@ export function RecallPage(): React.JSX.Element {
     take()
     return api.recall.onStart(take)
   }, [])
+  // Started from a module's week (Courses): that quiz, straight away.
+  useEffect(() => {
+    if (!ask) return
+    void api.recall.build(ask).then((qs) => {
+      if (ask.size) setSize(ask.size)
+      setQuiz({ qs, started: Date.now() })
+    })
+  }, [ask])
   const s = ov?.settings
   const sz = size ?? s?.size ?? 'medium'
   const src = source ?? s?.source ?? 'both'
@@ -228,7 +237,7 @@ function PhoneReminders({ modules }: { modules: { id: string; name: string }[] }
   return (
     <section className="card p-5">
       <h2 className="mb-1 font-semibold">Quiz me on this phone</h2>
-      <p className="mb-2 text-[12.5px] text-muted">Three questions, about a minute each time. They come with Studyhall closed and your laptop off.</p>
+      <p className="mb-2 text-[12.5px] text-muted">Three questions, about a minute each time. Tap your answer in the notification itself; you don’t need to open the app, your laptop or the internet. For a question on your home screen too, hold an empty spot there, choose Widgets, then Armillary.</p>
       {tick('Quiz reminders', s.on, (on) => set({ on }))}
       {s.on && (
         <>
@@ -407,6 +416,12 @@ function QuizRun({ qs, started, size, source, onClose, onMore }: { qs: RecallQ[]
               )
             })}
             {picked != null && (
+              <AskInClaude
+                className="btn-ghost mt-1 self-start"
+                text={`I’m revising ${q.module}. Question: ${q.prompt}\nOptions: ${q.options.join(' / ')}\nI chose: ${picked}\nThe right answer: ${q.answer}\n\nExplain why, in plain words, and why the others are wrong.`}
+              />
+            )}
+            {picked != null && (
               <button className="btn-primary mt-2 self-start" onClick={() => next({ q, grade: picked.trim() === q.answer.trim() ? 'got' : 'missed', given: picked })}>
                 {i + 1 >= qs.length ? 'Finish' : 'Next'}
               </button>
@@ -427,6 +442,7 @@ function QuizRun({ qs, started, size, source, onClose, onMore }: { qs: RecallQ[]
               {q.answer}
               {q.novaAnswer && <span className="ml-1 text-[11px] text-muted">(Nova’s answer)</span>}
             </p>
+            <AskInClaude className="btn-ghost self-start" text={`I’m revising ${q.module}. Question: ${q.prompt}\nMy answer: ${shown.given}\nModel answer: ${q.answer}\n\nTell me what I got right, what I missed, and explain it simply.`} />
             {phone ? (
               <div className="mt-1 flex gap-2">
                 <span className="self-center text-[12.5px] text-muted">How did you do?</span>

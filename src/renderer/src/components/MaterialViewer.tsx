@@ -66,7 +66,7 @@ export function fileType(m: Pick<Material, 'kind' | 'file_name'>): FileType {
     return {
       label: 'Image',
       cls: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
-      view: 'external'
+      view: 'frame'
     }
   return {
     label: ext ? ext.toUpperCase().slice(0, 5) : 'File',
@@ -86,7 +86,8 @@ export function MaterialViewer({ material: m, onClose }: { material: Material; o
   const src = fileSrc(m.id, m.file_name)
   const slides = type.label === 'Slides'
   // PDFs, web pages and slides open full screen; Word and text files in the reading pane.
-  const full = m.kind === 'pdf' || m.kind === 'html' || slides
+  const image = type.label === 'Image'
+  const full = m.kind === 'pdf' || m.kind === 'html' || slides || image
   const [doc, setDoc] = useState<{ html: string } | { error: string } | null>(null)
   // Slides: the real slides as a PDF (made by PowerPoint/LibreOffice on this PC) when possible.
   const [slidePdf, setSlidePdf] = useState<Uint8Array | 'loading' | 'none'>(slides && !isPhoneApp() ? 'loading' : 'none')
@@ -199,7 +200,9 @@ export function MaterialViewer({ material: m, onClose }: { material: Material; o
 
   return (
     <FullScreen title={m.title} onClose={onClose} actions={actions}>
-      {slides ? (
+      {image ? (
+        <img src={src} alt={m.title} className="m-auto min-h-0 max-h-full max-w-full object-contain" />
+      ) : slides ? (
         slidePdf === 'loading' ? (
           <p className="m-auto p-8 text-center text-sm text-white/70">Preparing the slides… (the first time, PowerPoint turns them into pages — a few seconds)</p>
         ) : slidePdf === 'none' ? (

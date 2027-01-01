@@ -64,7 +64,7 @@ export function trimRun(msgs, budgetChars) {
   return msgs.map((m, i) => (m.role === 'tool' && i > 1 && i < keep ? { ...m, content: m.content.map((r) => ({ ...r, content: short(r.content) })) } : m));
 }
 
-// Studyhall: what a background agent has no screen for. Not written as () => {}: tools.mjs is shared with Nova's own
+// Armillary: what a background agent has no screen for. Not written as () => {}: tools.mjs is shared with Nova's own
 // build, and Rollup (4.64), seeing only this call of createTools (Nova's comes through a lazy import), took these to do
 // nothing everywhere and left every call to them out, so Nova's overlay was never told to clear its drawing, links
 // never opened, and lists never showed. Reaching for a global keeps them real calls.

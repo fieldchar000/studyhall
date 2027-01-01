@@ -82,9 +82,9 @@ export function anim(name: string, args: Record<string, unknown> = {}): Anim | n
       return { tool: 'read', variant: 'file', label: 'reading', detail: 'your notes' }
     case 'my_studyhall':
     case 'my_day':
-      return { tool: 'read', variant: 'many', label: 'checking', detail: 'Studyhall' }
+      return { tool: 'read', variant: 'many', label: 'checking', detail: 'Armillary' }
     case 'studyhall_actions':
-      return { tool: 'write', variant: 'edit', label: 'updating', detail: 'Studyhall' }
+      return { tool: 'write', variant: 'edit', label: 'updating', detail: 'Armillary' }
     case 'quiz_me':
       return { tool: 'write', variant: 'create', label: 'making', detail: 'your quiz' }
     case 'save_flashcards':

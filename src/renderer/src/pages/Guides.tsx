@@ -1,4 +1,4 @@
-// Your study guides (HTML pages you've made or been given), opened inside Studyhall with the Claude chat beside them:
+// Your study guides (HTML pages you've made or been given), opened inside Armillary with the Claude chat beside them:
 // highlight something to have it explained, or "My mind went blank" for a one-minute refresher. Refreshers are kept as
 // notes, so on the phone this page lists them and works with the laptop off.
 
@@ -10,6 +10,7 @@ import { MaterialViewer } from '@/components/MaterialViewer'
 import { Icon } from '@/components/ui'
 import { api, db, notifyChanged, track, useRows } from '@/lib/data'
 import { formatBytes } from '@/lib/dates'
+import { isMade } from '@/lib/maker'
 import { navigate, useRoute } from '@/lib/nav'
 import { fileSrc, isPhoneApp } from '@/lib/platform'
 import { toggleMenu } from '@/lib/menu'
@@ -18,7 +19,8 @@ import { openChat, setChatPlace, setSelection, toggleChat, useChatState, wentBla
 export function GuidesPage(): React.JSX.Element {
   const phone = isPhoneApp()
   const modules = useRows('modules', { archived: 0 }, 'sort') ?? []
-  const files = useRows('materials', { kind: 'html' }, 'title')
+  // (pages from the Maker have their own place)
+  const files = useRows('materials', { kind: 'html' }, 'title')?.filter((m) => !isMade(m))
   const notes = useRows('notes', { mode: 'study' }, 'title') ?? []
   const refreshers = notes.filter((n) => n.title.startsWith(REFRESHER))
   const [open, setOpen] = useState<Note | null>(null)
@@ -59,7 +61,7 @@ export function GuidesPage(): React.JSX.Element {
 
       {!phone && (
         <section className={`card p-5 ${drop ? 'ring-2 ring-accent' : ''}`}>
-          {files && !files.length && <p className="text-sm text-muted">Drop an HTML guide here, or press “Add a guide”. Studyhall keeps its own copy.</p>}
+          {files && !files.length && <p className="text-sm text-muted">Drop an HTML guide here, or press “Add a guide”. Armillary keeps its own copy.</p>}
           <ul className="flex flex-col">
             {(files ?? []).map((m) => (
               <li key={m.id} className="flex flex-wrap items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0">

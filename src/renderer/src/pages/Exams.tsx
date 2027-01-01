@@ -674,7 +674,7 @@ function QuestionsTab({ p, scheme, questions }: { p: ExamPaper; scheme?: ExamPap
       )}
       {questions.length === 0 && !error && paste === null && (
         <p className="text-sm text-muted">
-          Studyhall reads the paper's numbering (1, 2(a), (ii)…), multiple-choice options and marks, and — if a mark scheme is paired — the answers. You check the
+          Armillary reads the paper's numbering (1, 2(a), (ii)…), multiple-choice options and marks, and — if a mark scheme is paired — the answers. You check the
           list before anything is saved. Works on PDFs with selectable text, Word and PowerPoint files.
         </p>
       )}

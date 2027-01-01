@@ -1,4 +1,4 @@
-// Spotify player window: the real Spotify web player (open.spotify.com) inside Studyhall.
+// Spotify player window: the real Spotify web player (open.spotify.com) inside Armillary.
 // Full tracks need Widevine copy protection, which this app's Electron build (castlabs
 // "Electron for Content Security") includes. Sign in once inside the window — it's
 // remembered in a separate, private browser session that the rest of the app can't touch.
@@ -57,7 +57,7 @@ export async function openSpotifyPlayer(url?: string): Promise<{ widevine: boole
     height: 760,
     minWidth: 800,
     minHeight: 520,
-    title: 'Spotify — Studyhall',
+    title: 'Spotify — Armillary',
     autoHideMenuBar: true,
     backgroundColor: '#121212',
     webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }

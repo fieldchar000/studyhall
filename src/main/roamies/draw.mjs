@@ -1,4 +1,4 @@
-// Copied from Roamies 0.1.41 by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies (tauri/sidecar/draw.mjs, unchanged except the DrawShape export added at the end, photoCredits: Studyhall names the author and licence of a figure it found; and the scene card: drawings from Studyhall's illustration kit placed on a card; the study board: slides of the lesson side by side with rings and arrows between them)
+// Copied from Roamies 0.1.41 by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies (tauri/sidecar/draw.mjs, unchanged except the DrawShape export added at the end, photoCredits: Armillary names the author and licence of a figure it found; and the scene card: drawings from Armillary's illustration kit placed on a card; the study board: slides of the lesson side by side with rings and arrows between them)
 // The draw tool's pieces: the beats-and-marks schema (checked before anything draws), where each mark goes on the
 // real screen, the parts already drawn (p1, p2 …) so follow-ups can edit them, photos and favicons for cards, and a
 // small SMILES reader for molecules, a small LaTeX reader for maths, the layering of flow diagrams and the countries a
@@ -58,13 +58,13 @@ const Mark = z.object({
   nodes: z.array(z.object({ id: z.string().min(1).max(16), text: z.string().min(1).max(60), shape: z.enum(NODE_SHAPES).optional(), tone: z.enum(TONES).optional() })).max(LIMITS.nodes).optional(),
   links: z.array(z.object({ from: z.string().min(1).max(16), to: z.string().min(1).max(16), label: z.string().max(30).optional(), flow: z.boolean().optional() })).max(LIMITS.links).optional(),
   flow: z.boolean().optional(), animate: z.boolean().optional(),
-  // Studyhall: a scene card's pieces (drawings from find_illustrations, on a 0–100 grid; links join them by id).
+  // Armillary: a scene card's pieces (drawings from find_illustrations, on a 0–100 grid; links join them by id).
   pieces: z.array(z.object({
     id: z.string().min(1).max(16), icon: z.string().min(1).max(120), x: num, y: num,
     size: z.enum(['small', 'medium', 'large']).optional(), label: z.string().max(40).optional(),
     move: z.object({ to: pair, loop: z.boolean().optional(), secs: num.optional() }).optional(), pulse: z.boolean().optional(),
   })).max(10).optional(),
-  // Studyhall: the study board's slides (pages of the lesson read with read_lesson), each with rings on words on it;
+  // Armillary: the study board's slides (pages of the lesson read with read_lesson), each with rings on words on it;
   // links join rings by id.
   slides: z.array(z.object({
     page: z.number().int().min(1), label: z.string().max(40).optional(),
@@ -73,7 +73,7 @@ const Mark = z.object({
       area: z.array(z.number().min(0).max(1)).length(4).optional(), style: z.enum(['ring', 'underline', 'highlight']).optional(),
     })).max(6).optional(),
   })).max(3).optional(),
-  // Studyhall: small note cards under the board's slides, each with an arrow from a ring.
+  // Armillary: small note cards under the board's slides, each with an arrow from a ring.
   notes: z.array(z.object({ ring: z.string().max(12).optional(), title: z.string().max(50), text: z.string().max(220) })).max(4).optional(),
   columns: z.array(z.string().max(30)).max(LIMITS.columns).optional(),
   rows: z.array(z.array(z.string().max(80)).max(LIMITS.columns)).max(LIMITS.rows).optional(),
@@ -452,7 +452,7 @@ async function imageData(url, opts) {
   if (!IMAGE.test(type)) throw new Error("That link isn't a picture.");
   return `data:${type};base64,${buf.toString('base64')}`;
 }
-/** Studyhall: the credit line for a picture address it found (a Wikimedia Commons figure: author · licence). */
+/** Armillary: the credit line for a picture address it found (a Wikimedia Commons figure: author · licence). */
 export const photoCredits = new Map();
 /** A named thing's picture: its Wikipedia summary thumbnail (query), or a picture URL the model already found. */
 export async function photoFor({ query, url }, { fetchImpl = fetch } = {}) {
@@ -835,5 +835,5 @@ export function parseTex(src) {
   return tree;
 }
 
-// (Studyhall: the one addition to this file. The draw call's fields as a plain shape, for the Agent SDK's tool().)
+// (Armillary: the one addition to this file. The draw call's fields as a plain shape, for the Agent SDK's tool().)
 export const DrawShape = { target: z.string().optional(), beats: z.array(Beat).max(LIMITS.beats).optional(), edit: z.array(Edit).max(20).optional(), deep: z.boolean().optional() };

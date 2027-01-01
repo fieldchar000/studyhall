@@ -1,5 +1,5 @@
 // Copied from Roamies 0.1.41 (showcase/roamies/ink.js) by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies
-// Studyhall changes: a lesson's own slide or page, and a Wikimedia Commons figure, on a photo card are shown as they are (see photo()); and only the colours and fonts below and colours further down (your dark blue and light blue instead of teal; Studyhall's fonts).
+// Armillary changes: a lesson's own slide or page, and a Wikimedia Commons figure, on a photo card are shown as they are (see photo()); and only the colours and fonts below and colours further down (your dark blue and light blue instead of teal; Armillary's fonts).
 // Roamies drawing on screen: the Sidekick turns into its cursor and draws hand-drawn teal marks with its tip (the
 // same pen as the user's ⌃⌥ ink: teal, a dark edge so it reads on white, a soft glow), paced to its voice with a
 // caption at the bottom. Screen marks follow each thing's real shape; cards and diagrams go on calm space beside the
@@ -144,11 +144,11 @@
   function add(m) {
     Object.assign(m, { p: m.p ?? 0, alpha: 1, dx: 0, dy: 0, born: now(), alive: true, z: m.z ?? 3, color: m.color ?? ACC });
     marks.push(m); touch();
-    // Studyhall: a ring, underline or label landing where a card is: the card moves out of its way.
+    // Armillary: a ring, underline or label landing where a card is: the card moves out of its way.
     if (m.screen && m.marked) queueMicrotask(nudgeCards);
     return m;
   }
-  // Studyhall: cards keep off what's marked on the screen. One that's over a mark (the mark came after it) slides to
+  // Armillary: cards keep off what's marked on the screen. One that's over a mark (the mark came after it) slides to
   // the nearest free spot; with nowhere free it stays, drawn above the mark so it's still readable. Not a card they
   // pinned or moved themselves, nor a deep-explain card (it's meant to fill the screen).
   let nudging = false;
@@ -188,7 +188,7 @@
   // in a second pass after it: a circle or arrow never covers a label.
   function paint(C, t) {
     if (C[2] <= 0 || C[3] <= 0) return;
-    // (Studyhall: cards, z 5, get a pass of their own, so a card covers a ring or underline under it instead of the
+    // (Armillary: cards, z 5, get a pass of their own, so a card covers a ring or underline under it instead of the
     // ring's glow showing through it.)
     const order = [...marks].sort((a, b) => a.z - b.z).filter((m) => overlap(grow(markBox(m), 28), C) > 0), cuts = [0];
     for (const z of [5, 6]) { const i = order.findIndex((m) => m.z >= z); if (i > cuts[cuts.length - 1]) cuts.push(i); }
@@ -337,7 +337,7 @@
 
   // ---------------------------------------------------------------- the cursor: the real Sidekick in cursor form
   const agent = () => R.tiles?.find((t) => t.creature?.agent)?.creature?.agent ?? null;
-  // Studyhall (tutor mode's lesson window): two Novas. This small pen draws the rings and arrows, while the globe stays
+  // Armillary (tutor mode's lesson window): two Novas. This small pen draws the rings and arrows, while the globe stays
   // itself, talks, and glides near what's being taught (it no longer turns into the pen and darts about).
   let miniPen = null;
   const penApi = () => miniPen ?? agent()?.pen ?? null;
@@ -385,7 +385,7 @@
   const park = (kind, x, y) => penApi()?.park(kind, x, y);
   // Draw along points at a hand's pace; the cursor's tip leads the stroke.
   // A hand's pace, a little brisk: about 900 px a second, never a blink, never a crawl.
-  // (Studyhall: tutor mode's lines draw at a hand's pace, about three times slower)
+  // (Armillary: tutor mode's lines draw at a hand's pace, about three times slower)
   const penDur = (pts) => (G.slowPen ? clamp(len(pts) / 420, 0.6, 1.8) : clamp(len(pts) / 900, 0.25, 1.0));
   async function trace(pts, dur, onP) {
     const p = penApi();
@@ -587,7 +587,7 @@
   }
   async function free(m, pts) { const s = strokeMark(m.part, pts, tone(m.tone)); s.marked = boxOf(pts); await drawStroke(s); await name(m.part, s.marked, m.label); }
   // A curved arrow, the head drawn as two quick strokes after the line.
-  // Studyhall (the lesson window): a small numbered disc on ringed words and on their card, so it's clear which card
+  // Armillary (the lesson window): a small numbered disc on ringed words and on their card, so it's clear which card
   // explains which words without a line staying across the slide.
   function badge(part, [bx, by], n) {
     const r = 10, str = String(n);
@@ -673,7 +673,7 @@
     const fits = (x) => x >= S[0] + 8 && x + w <= S[2] - 8 && (overWin || x >= winRect[0] + winRect[2] || x + w <= winRect[0]);
     const xs = [];
     if (side) { const x = S[2] - Math.max(w, side.width - 32) / 2 - w / 2 - 16; for (let y = top; y + h <= bot; y += 12) { const r = [x, y, w, h]; if (!taken.some((q) => overlap(r, q) > 0)) return r; } if (!strict) return [x, top, w, h]; }
-    // Studyhall: a window that fills the screen (a slide, a PDF): the emptiest spot on it, going by where its
+    // Armillary: a window that fills the screen (a slide, a PDF): the emptiest spot on it, going by where its
     // screenshot is busy (text, lines, pictures), instead of over its left edge.
     if (overWin && busyRects.length && !side) {
       let best = null, bestCost = Infinity;
@@ -700,7 +700,7 @@
   // A drawing that goes by itself (the tour, the setup showcase) keeps all of its cards.
   const MAX_CARDS = 4;
   function roomFor(w, h, part) {
-    // (Studyhall: the study board doesn't count: it stays up while its answer's cards come and go.)
+    // (Armillary: the study board doesn't count: it stays up while its answer's cards come and go.)
     const old = () => [...new Set(marks.filter((q) => q.alive && q.card && !q.local && !q.pinned && !q.leaving && q.kind !== 'board' && q.part !== part && !drawnBy.has(q.part)).sort((a, b) => a.born - b.born).map((q) => q.part))];
     const shut = (id) => { R.ink.send?.({ type: 'ink_closed', part: id }); fadeOut(partMarks(id), 0.25); };
     if (!drawnBy.has(part)) for (const id of old().slice(0, -(MAX_CARDS - 1))) shut(id);
@@ -797,7 +797,7 @@
     if (m.card_size === 'full' && !c.full) await toggleFull(c);
     if (m.tie?.rect) {
       const T = locRect(m.tie.rect), C = [x, y, w, h], tc = [T[0] + T[2] / 2, T[1] + T[3] / 2];
-      // (Studyhall, the lesson window: the words and their card get the same number, and one smooth line sweeps from the
+      // (Armillary, the lesson window: the words and their card get the same number, and one smooth line sweeps from the
       // words to the card as it comes, then fades, leaving the numbers: lines that stayed piled up beside the slide)
       if (miniPen && preferRect) {
         const n = (G.tieN = (G.tieN ?? 0) + 1);
@@ -973,10 +973,10 @@
     },
     async photo(m) {
       const cells = [], cap = m.text || m.title || m.query || '';
-      // Studyhall: a slide or page of the lesson you have open is shown as it is (larger, not as LED dots), so it can be read.
+      // Armillary: a slide or page of the lesson you have open is shown as it is (larger, not as LED dots), so it can be read.
       // (and a labelled figure from Wikimedia Commons, which find_figure found: its detail must stay readable too)
       const ownSlide = /^https:\/\/lesson\.studyhall\.app\//.test(m.url ?? '');
-      // Studyhall: every photo now, since a photo is often the picture that explains it (LED dots hid what it showed).
+      // Armillary: every photo now, since a photo is often the picture that explains it (LED dots hid what it showed).
       const lesson = true;
       if (ownSlide) m.credit = 'from your lesson';
       // The picture first (at most 4 s), so the card takes its shape and nothing is cropped.
@@ -1149,13 +1149,13 @@
     board: (m) => drawBoard(m),
   };
 
-  // ---------------------------------------------------------------- the study board (Studyhall)
+  // ---------------------------------------------------------------- the study board (Armillary)
   // Two or three slides of the lesson side by side, big enough to read, with rings on the words that matter and arrows
   // from one slide to another (where an idea comes from, where it leads), drawn one by one; other cards go below it.
-  // Studyhall: slide pictures that came while their board was still opening.
+  // Armillary: slide pictures that came while their board was still opening.
   const boardPics = new Map();
   async function drawBoard(m) {
-    // Studyhall: more for the board that's up (rings Nova would otherwise draw on their slide under it, notes, arrows).
+    // Armillary: more for the board that's up (rings Nova would otherwise draw on their slide under it, notes, arrows).
     if (m.add) {
       const up = marks.find((q) => q.alive && q.card && q.kind === 'board' && !q.leaving && q.part === m.part);
       if (up?.addTo) up.addTo(m); else R.ink.send?.({ type: 'board_gone', part: m.part });
@@ -1350,8 +1350,8 @@
     sfx('expand');
   }
 
-  // ---------------------------------------------------------------- scenes (Studyhall)
-  // Drawings from Studyhall's illustration kit placed on a card (a 0–100 grid), each with its label; arrows between
+  // ---------------------------------------------------------------- scenes (Armillary)
+  // Drawings from Armillary's illustration kit placed on a card (a 0–100 grid), each with its label; arrows between
   // them; and motion: a piece that travels to dock somewhere (once, or again and again), a pulse, dots flowing along
   // an arrow. The drawings are shown as they are, in their own colours.
   async function drawScene(m) {
@@ -1740,7 +1740,7 @@
     nd.rows.forEach((r, k) => typed(b, r, x + w / 2, y + 19 + k * 15, NODEF, TEXT, (age - 0.05) / 0.25, { anchor: 'middle' }));
   }
   async function drawFlow(m) {
-    const S = scr(), maxW = Math.min(S[2] - S[0] - 48, 860, preferRect ? preferRect[2] - 24 : Infinity), maxH = maxCardH() - 26, first = m.dir === 'right'; // (Studyhall: the lesson window's column)
+    const S = scr(), maxW = Math.min(S[2] - S[0] - 48, 860, preferRect ? preferRect[2] - 24 : Infinity), maxH = maxCardH() - 26, first = m.dir === 'right'; // (Armillary: the lesson window's column)
     // The way it was asked for; turned the other way, or with narrower nodes, when that fits the screen and this doesn't.
     const tries = [[first, 124], [!first, 124], [first, 92], [!first, 92]].map(([r, ww]) => layoutFlow(m, r, ww));
     const L = tries.find((q) => q.W <= maxW && q.H <= maxH) ?? tries.find((q) => q.W <= maxW) ?? tries.reduce((a, q) => (q.W < a.W ? q : a));
@@ -2276,7 +2276,7 @@
   Object.assign(cap.style, { position: 'fixed', left: '50%', bottom: '18px', transform: 'translateX(-50%)', maxWidth: 'min(720px, 80vw)', padding: '8px 16px', font: `500 13px ${MONO}`, color: TEXT, background: GLASS, border: `1.5px solid ${ACC}`, boxShadow: `0 0 12px ${rgba(ACC, 0.45)}`, borderRadius: '2px', opacity: '0', transition: 'opacity .2s', pointerEvents: 'none', textAlign: 'center', zIndex: '5' });
   const mountCap = () => document.body.appendChild(cap);
   if (document.body) mountCap(); else document.addEventListener('DOMContentLoaded', mountCap);
-  // Studyhall: captions only when they're switched on (each drawing says so); otherwise its lines go in Nova's speech
+  // Armillary: captions only when they're switched on (each drawing says so); otherwise its lines go in Nova's speech
   // bubble (R.capBubble, set by nova.ts), as when it's just talking.
   const caption = {
     show(text) { if (G.captions === false && R.capBubble) { cap.style.opacity = '0'; R.capBubble(text); return; } cap.style.bottom = `${(R.safe?.bottom ?? 0) + 18}px`; cap.textContent = text; cap.style.opacity = text ? '1' : '0'; },
@@ -2287,7 +2287,7 @@
   // Spoken lines: the marks are released across the line from when its audio starts (voice-out.js learns how many
   // characters a second the voice says); text only, about 2.6 words a second.
   const cps = () => R.voiceOut?.cps?.() ?? 15;
-  // Studyhall: the drawing lines the voice has started (tutor mode), and waiting for one (true: heard; false: timed out).
+  // Armillary: the drawing lines the voice has started (tutor mode), and waiting for one (true: heard; false: timed out).
   const heardLines = new Set();
   // It keeps waiting while Nova is still talking (a long lead-in before the line); it gives up once the voice has been
   // quiet for a few seconds without saying it (the voice is off, or that line was cut), or after maxS.
@@ -2324,14 +2324,14 @@
     if (SCREEN_MARKS[m.kind] && m.at && !onScreen(rectOf(m))) { console.warn('ink: off this screen', m.kind); return null; }
     return f(m, ctx);
   }
-  // Studyhall (the lesson window): everything on screen the talking globe must keep clear of, and where it goes.
+  // Armillary (the lesson window): everything on screen the talking globe must keep clear of, and where it goes.
   const alive = () => [...marks.filter((m) => m.alive && !m.leaving && m.kind !== 'nib' && m.kind !== 'tutornext').map(markBox), ...lessonAvoid];
   function speakerNear(made) {
     const boxes = made.flat().filter((m) => m && m.alive !== false && (m.box || m.pts)).map(markBox);
     if (boxes.length) R.speakerNear?.(boxes.reduce(union), alive());
   }
   async function runBeat(b, e, clock, gen) {
-    // Studyhall (tutor mode): a beat with a line number draws when the voice really starts that line (it tells us), so
+    // Armillary (tutor mode): a beat with a line number draws when the voice really starts that line (it tells us), so
     // its ring and card come as Nova starts talking about them and nothing new comes until the next line; drawn at a
     // hand's pace. If the voice never says (it's off), the drawing goes back to the clock.
     const lined = b.line != null && !clock.deaf;
@@ -2345,7 +2345,7 @@
     const voiced = !lined && b.voiced && clock.T != null, chars = String(b.caption ?? '').length;
     const t0 = voiced ? Math.max(now(), clock.T + clock.before / cps()) : now();
     const dur = voiced || lined ? Math.max(1.2, chars / cps()) : Math.max(1.6, String(b.caption ?? '').split(/\s+/).filter(Boolean).length / 2.6);
-    clock.before += chars + 1 + (voiced && e.pause ? e.pause * cps() : 0); // (Studyhall: the voice's pause after each step)
+    clock.before += chars + 1 + (voiced && e.pause ? e.pause * cps() : 0); // (Armillary: the voice's pause after each step)
     // Behind the voice (the previous beat's marks took longer than its line): draw this one faster to catch up.
     const late = now() - t0;
     if (penApi()) penApi().speed = !lined && late > 0.4 ? clamp(1 + late / 2, 1, 2.5) : 1;
@@ -2367,9 +2367,9 @@
       if (gen !== G.gen) { if (m.part) fadeOut(marks.filter((q) => q.alive && q.part === m.part), 0.2); return; }
     }
     upcoming = [];
-    // (Studyhall, the lesson window: the talking globe glides over near what this step drew, clear of all of it)
+    // (Armillary, the lesson window: the talking globe glides over near what this step drew, clear of all of it)
     if (miniPen) speakerNear(made);
-    // (Studyhall, tutor mode: this step is drawn, so the voice may go on to the next step's line; it waits till then)
+    // (Armillary, tutor mode: this step is drawn, so the voice may go on to the next step's line; it waits till then)
     if (b.line != null) R.ink.send?.({ type: 'line_drawn', id: b.line });
     await until_(t0 + dur, gen);
     if (gen !== G.gen || !b.wait) return;
@@ -2392,7 +2392,7 @@
     if (mark) { mark.waiting = true; park(mark.parkAt[2], mark.parkAt[0], mark.parkAt[1]); touch(); }
     return new Promise((resolve) => {
       let hoverAt = 0;
-      // Studyhall: a "Next ›" pill beside the step, for when the click on the control isn't picked up. It goes however
+      // Armillary: a "Next ›" pill beside the step, for when the click on the control isn't picked up. It goes however
       // the step ends (clicked, Next, timed out, stopped).
       let nextPill = null;
       const finish = (r) => { if (nextPill) { nextPill.alive = false; nextPill = null; touch(); } clearTimeout(timer); clearInterval(tick); G.wait = null; if (b.wait === 'click') R.ink.invoke?.('ink_wait', { on: false }); if (mark) mark.waiting = false; park(null); resolve(r); };
@@ -2416,10 +2416,10 @@
     if (e.fade) for (const b of e.beats ?? []) for (const m of b.marks) if (m.part) drawnBy.set(m.part, e.id);
     if (e.deep) for (const b of e.beats ?? []) for (const m of b.marks) if (m.part) deepParts.add(m.part);
     if (e.win) winRect = locRect(e.win);
-    preferRect = e.prefer ? locRect(e.prefer) : e.seg ? preferRect : null; // (Studyhall: the lesson window's card column)
+    preferRect = e.prefer ? locRect(e.prefer) : e.seg ? preferRect : null; // (Armillary: the lesson window's card column)
     lessonAvoid = e.avoid ? e.avoid.map(locRect) : e.seg ? lessonAvoid : []; // (and the slide's words: the talking globe keeps off them)
     if (e.busy?.length) busyRects = e.busy.map(locRect);
-    else if (!e.seg) busyRects = []; // (Studyhall: a new drawing doesn't go by an old screen)
+    else if (!e.seg) busyRects = []; // (Armillary: a new drawing doesn't go by an old screen)
     for (const ed of e.edits ?? []) { if (gen !== G.gen) return; if (ed.do !== 'clear') { await take(); G.held = true; } await edit(ed); }
     const needsPen = (e.beats ?? []).some((b) => b.marks.some((m) => !PEN_FREE.has(m.kind)));
     if (needsPen) { await take(); G.held = true; }
@@ -2719,7 +2719,7 @@
 
   // ---------------------------------------------------------------- the host's way in (host.js)
   R.inkHit = (x, y) => !!drag || !!sizing || !!hitAt(x, y);
-  R.inkHitKind = (x, y) => { const h = hitAt(x, y); return h ? `${h.kind} of ${h.m.kind ?? 'card'} ${h.part ?? ''}`.trim() : null; }; // (Studyhall: the mouse recorder)
+  R.inkHitKind = (x, y) => { const h = hitAt(x, y); return h ? `${h.kind} of ${h.m.kind ?? 'card'} ${h.part ?? ''}`.trim() : null; }; // (Armillary: the mouse recorder)
   // Every clickable area as [x, y, w, h]: Linux hosts make these part of the window's click shape (host.js).
   R.inkRects = () => {
     const out = [];
@@ -2736,31 +2736,31 @@
     // { screen: true } clears the screen marks (cards stay); otherwise everything but the reminders card, which
     // { all: true } (Esc) takes too. stop: also ends what's playing.
     clear(e = {}) {
-      G.tieN = 0; // (Studyhall: the next slide's numbers start at 1)
+      G.tieN = 0; // (Armillary: the next slide's numbers start at 1)
       if (e.stop || !e.screen) stop();
       const gone = marks.filter((m) => m.alive && !m.pinned && (e.screen ? m.screen : e.all || !m.local));
       fadeOut(gone);
     },
     // Another window came to the front, or that window moved or closed: the drawing no longer sits on what it was
     // about, so all of it fades (cards too).
-    // Studyhall: a new question cuts off the drawing still being narrated (its cards stay), so the answer isn't queued behind it.
+    // Armillary: a new question cuts off the drawing still being narrated (its cards stay), so the answer isn't queued behind it.
     halt() { if (G.playing || G.q.length) stop(); },
-    // Studyhall: a new question's first drawing: the last answer's cards and rings go (pinned ones stay), so they
+    // Armillary: a new question's first drawing: the last answer's cards and rings go (pinned ones stay), so they
     // don't pile up over the next slide.
     clearOld() {
       const old = marks.filter((m) => m.alive && !m.pinned && !m.local && !m.leaving);
       for (const id of new Set(old.map((m) => m.part).filter(Boolean))) R.ink.send?.({ type: 'ink_closed', part: id });
       fadeOut(old, 0.4);
     },
-    // Studyhall: a slide's picture for the board that's up (the board opened before it was made).
+    // Armillary: a slide's picture for the board that's up (the board opened before it was made).
     boardPic(p) {
       const up = marks.find((q) => q.alive && q.card && q.kind === 'board' && q.part === p.part);
       if (up?.setPic) up.setPic(p.page, p.src);
       else boardPics.set(p.part, [...(boardPics.get(p.part) ?? []), p]); // (still opening: it takes them when it's up)
     },
-    // Studyhall: tutor mode's "Next ›" button, bottom right (clear of the captions and of a window's status bar), for
+    // Armillary: tutor mode's "Next ›" button, bottom right (clear of the captions and of a window's status bar), for
     // the whole lesson. A click stops what Nova is saying and drawing, and the lesson goes on to its next stop.
-    // Studyhall: tutor mode's lesson window is up (two Novas: the small pen draws, the globe talks), or it's closed.
+    // Armillary: tutor mode's lesson window is up (two Novas: the small pen draws, the globe talks), or it's closed.
     lessonMode(on) {
       if (on && !miniPen) miniPen = makeMiniPen();
       if (!on && miniPen) { for (const m of marks) if (m.kind === 'nib') m.alive = false; miniPen = null; touch(); }
@@ -2782,12 +2782,12 @@
         },
         hits() { return [{ rect: r(), kind: 'tutornext' }]; } });
     },
-    // Studyhall: where what's marked on the screen is now (for noticing the page change under it), in layer pixels.
+    // Armillary: where what's marked on the screen is now (for noticing the page change under it), in layer pixels.
     screenMarks(id) {
       const rects = marks.filter((m) => m.alive && m.screen && m.marked && !m.leaving && !m.local).map((m) => [m.marked[0] + m.dx, m.marked[1] + m.dy, m.marked[2], m.marked[3]].map(Math.round));
       R.ink.send?.({ type: 'screen_marks', id, rects });
     },
-    // Studyhall: a picture of each card on screen now (for saving an explanation as a note).
+    // Armillary: a picture of each card on screen now (for saving an explanation as a note).
     snapshot(id) {
       const out = [], seen = new Set();
       for (const m of marks) {

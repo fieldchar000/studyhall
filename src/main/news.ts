@@ -8,7 +8,7 @@ import { app, net } from 'electron'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { claudeChat } from './claude'
+import { claudeChat, inBackground } from './claude'
 import { getSetting, setSetting } from './db'
 import { getPrefs } from './prefs'
 
@@ -216,7 +216,7 @@ export async function newsText(topic?: string): Promise<string> {
 }
 
 let started = false
-/** Checks the topics: "alert me" ones every half hour, the rest every three hours (while Studyhall is open). */
+/** Checks the topics: "alert me" ones every half hour, the rest every three hours (while Armillary is open). */
 export function startNews(): void {
   if (started || process.env.STUDYHALL_OFFSCREEN === '1') return
   started = true
@@ -227,7 +227,7 @@ export function startNews(): void {
       const every = (w.level === 'alert' ? 30 : 180) * 60_000
       if (Date.now() - (last[w.topic] ?? 0) < every) continue
       last = { ...last, [w.topic]: Date.now() }
-      await checkTopic(w).catch(() => [])
+      await inBackground(() => checkTopic(w)).catch(() => [])
     }
   }
   setTimeout(() => void tick(), 90_000)

@@ -62,7 +62,7 @@ export function SettingsPage(): React.JSX.Element {
       <section className="card mb-4 p-5">
         <h2 className="mb-1 font-semibold">Categories</h2>
         <p className="mb-3 text-sm text-muted">
-          Pick what you use Studyhall for. Each category keeps its own tasks, projects and notes. With more than one switched on, switch between them at the top of the sidebar.
+          Pick what you use Armillary for. Each category keeps its own tasks, projects and notes. With more than one switched on, switch between them at the top of the sidebar.
         </p>
         <div className="flex flex-col gap-1">
           {(
@@ -144,7 +144,7 @@ export function SettingsPage(): React.JSX.Element {
       <section className="card mb-4 p-5">
         <h2 className="mb-2 font-semibold">{phone ? 'Notifications' : 'Tray & notifications'}</h2>
         {!phone && pref('closeToTray', 'Keep running in the tray when I close the window', 'The focus timer and reminders keep working. Quit from the tray icon menu.')}
-        {!phone && pref('launchAtLogin', 'Start Studyhall when I sign in to Windows', 'Starts quietly in the tray. Works in the installed app.')}
+        {!phone && pref('launchAtLogin', 'Start Armillary when I sign in to Windows', 'Starts quietly in the tray. Works in the installed app.')}
         {pref('notifyDeadlines', 'Remind me about deadlines', 'About 24 hours and 1 hour before tasks and assessments are due.')}
         {pref('notifyTimer', 'Notify me when a focus session or break ends')}
         {pref('notifyBudgets', 'Budget alerts', 'When a category reaches 80% and 100% of its monthly budget.')}
@@ -217,12 +217,34 @@ export function SettingsPage(): React.JSX.Element {
         </label>
       </section>
 
+      {!phone && <PhonePrepCard />}
       <UpdatesCard version={data?.version} />
     </div>
   )
 }
 
-/** Every keyboard shortcut in one place. "Anywhere" ones work in any app while Studyhall is running. */
+/** What the phone will have for the next day with classes. */
+function PhonePrepCard(): React.JSX.Element | null {
+  const s = useLive(['notes', 'quiz_questions', 'timetable_slots'], () => api.phonePrep(), []).data
+  if (!s) return null
+  return (
+    <section className="card p-5">
+      <h2 className="mb-1 font-semibold">Your phone on {new Date(s.day).toLocaleDateString(undefined, { weekday: 'long' })}</h2>
+      <p className="mb-2 text-sm text-muted">Made while this laptop is on. It all works without the laptop, Claude or the internet.</p>
+      <ul className="text-sm">
+        {s.modules.map((m) => (
+          <li key={m.id} className="flex flex-wrap gap-x-4 border-t border-line py-2 first:border-t-0">
+            <span className="min-w-40 flex-1 font-medium">{m.name}</span>
+            <span className="text-muted">{m.questions ? `${m.questions} questions` : 'No questions yet'}</span>
+            <span className="text-muted">{m.week == null ? 'No files yet' : m.refresher ? `Week ${m.week} refresher ready` : `Week ${m.week} refresher to come`}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Every keyboard shortcut in one place. "Anywhere" ones work in any app while Armillary is running. */
 const SHORTCUTS: { group: string; items: [string, string][] }[] = [
   {
     group: 'Nova (anywhere in Windows)',
@@ -239,11 +261,11 @@ const SHORTCUTS: { group: string; items: [string, string][] }[] = [
     ]
   },
   {
-    group: 'Studyhall (anywhere in Windows)',
+    group: 'Armillary (anywhere in Windows)',
     items: [['Quick capture (above)', 'Opens a box; what you type goes to your Inbox. Ctrl + Shift + Space unless you changed it.']]
   },
   {
-    group: 'Inside Studyhall',
+    group: 'Inside Armillary',
     items: [
       ['Ctrl + K', 'Search everything, or jump to a page.'],
       ['Esc', 'Close a panel, menu or popup.'],
@@ -285,7 +307,7 @@ function PoliteMallCard(): React.JSX.Element {
     <section className="card mb-4 p-5">
       <h2 className="mb-1 font-semibold">PoliteMall</h2>
       <p className="mb-3 text-sm text-muted">
-        Sign in once with your school Microsoft account, in a Studyhall window (you type your password there yourself; Studyhall never sees it). Then Nova knows your courses: what’s in each week,
+        Sign in once with your school Microsoft account, in an Armillary window (you type your password there yourself; Armillary never sees it). Then Nova knows your courses: what’s in each week,
         announcements, assignments and quizzes and what’s due. Ask “what’s due this week?”, “pull up week 5 of anatomy” or “teach me week 5”. It only reads, never submits or posts anything, and checks
         again every few hours.
       </p>
@@ -299,14 +321,14 @@ function PoliteMallCard(): React.JSX.Element {
             <button className="btn" disabled={s.state === 'checking'} onClick={() => void api.polite.sync()}>
               Check now
             </button>
-            <button className="btn-ghost" onClick={() => confirm('Sign out of PoliteMall in Studyhall and forget what it read?') && void api.polite.signOut()}>
+            <button className="btn-ghost" onClick={() => confirm('Sign out of PoliteMall in Armillary and forget what it read?') && void api.polite.signOut()}>
               Sign out
             </button>
           </>
         )}
       </div>
       <p className="mt-3 text-xs text-muted">
-        Want its deadlines on your calendar too? In PoliteMall open Calendar, choose Subscribe at the bottom, pick All courses and copy the link. Then in Studyhall’s Home calendar, Subscribed
+        Want its deadlines on your calendar too? In PoliteMall open Calendar, choose Subscribe at the bottom, pick All courses and copy the link. Then in Armillary’s Home calendar, Subscribed
         calendars, press + and paste it there.
       </p>
     </section>

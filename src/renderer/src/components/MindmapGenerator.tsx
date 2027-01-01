@@ -1,5 +1,5 @@
 // "Generate a mindmap" / "Make notes": pick any mix of files (PDF, Word, PowerPoint,
-// HTML…), notes and news articles; Studyhall builds an interactive map or structured notes
+// HTML…), notes and news articles; Armillary builds an interactive map or structured notes
 // from their structure, most central sentences and shared ideas (offline, no AI service).
 
 import { useMemo, useState } from 'react'

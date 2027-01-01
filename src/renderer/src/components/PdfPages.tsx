@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 
-const MISSING = 'This file isn’t on this device yet. Open Studyhall on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.'
+const MISSING = 'This file isn’t on this device yet. Open Armillary on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.'
 
 function usePdf(load: () => Promise<Uint8Array | null>): { doc: PDFDocumentProxy | null; error: string | null } {
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)

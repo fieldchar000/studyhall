@@ -30,11 +30,11 @@ import java.io.File;
 
 /**
  * "Hey Bauer" on the phone/tablet: a foreground service (with a small persistent notification,
- * so Android lets it keep the microphone while Studyhall is closed) that runs Vosk offline
+ * so Android lets it keep the microphone while Armillary is closed) that runs Vosk offline
  * keyword spotting. When it hears the wake word:
- *  - if Studyhall is open, it hands over to the app (which listens with Android's recogniser);
+ *  - if Armillary is open, it hands over to the app (which listens with Android's recogniser);
  *  - otherwise it beeps, writes down the briefing itself (Vosk, offline), keeps it for review
- *    and shows a notification: tap it to check the list of changes in Studyhall.
+ *    and shows a notification: tap it to check the list of changes in Armillary.
  */
 public class BauerService extends Service {
     static final String TAG = "Bauer";
@@ -48,7 +48,7 @@ public class BauerService extends Service {
     static final int NOTE_HEARD = 7302;
     static final String PREFS = "bauer";
 
-    /** The app's side (BauerPlugin) when Studyhall is open; returns true if it takes over. */
+    /** The app's side (BauerPlugin) when Armillary is open; returns true if it takes over. */
     interface WakeHandler {
         boolean onWake();
     }
@@ -164,7 +164,7 @@ public class BauerService extends Service {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         NotificationChannel listen = new NotificationChannel(CHANNEL_LISTEN, "Hey Bauer listening", NotificationManager.IMPORTANCE_LOW);
-        listen.setDescription("Shown while Studyhall listens for “Hey Bauer”.");
+        listen.setDescription("Shown while Armillary listens for “Hey Bauer”.");
         listen.setShowBadge(false);
         nm.createNotificationChannel(listen);
         NotificationChannel heard = new NotificationChannel(CHANNEL_HEARD, "Voice briefings", NotificationManager.IMPORTANCE_HIGH);
@@ -184,7 +184,7 @@ public class BauerService extends Service {
         PendingIntent stopPi = PendingIntent.getService(this, 2, stop, PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(this, CHANNEL_LISTEN)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Studyhall")
+            .setContentTitle("Armillary")
             .setContentText(text)
             .setOngoing(true)
             .setSilent(true)
@@ -217,7 +217,7 @@ public class BauerService extends Service {
                 Log.e(TAG, "Could not load the speech model", e);
                 main.post(() -> {
                     setState("error");
-                    updateNotification("Hey Bauer couldn’t start — open Studyhall");
+                    updateNotification("Hey Bauer couldn’t start — open Armillary");
                     CaptureCallback cb = captureCallback;
                     captureCallback = null;
                     if (cb != null) cb.done("");
@@ -241,7 +241,7 @@ public class BauerService extends Service {
         } catch (Exception e) {
             Log.e(TAG, "Microphone unavailable", e);
             setState("error");
-            updateNotification("Microphone busy — tap to open Studyhall");
+            updateNotification("Microphone busy — tap to open Armillary");
             main.postDelayed(this::startSpotting, 15000); // try again (another app may have had the mic)
         }
     }
@@ -312,7 +312,7 @@ public class BauerService extends Service {
         });
     }
 
-    // ---------- Writing down a briefing while Studyhall is closed ----------
+    // ---------- Writing down a briefing while Armillary is closed ----------
 
     private void startCapture() {
         discard = false;

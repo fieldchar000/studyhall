@@ -77,7 +77,7 @@ const PROMPT = `A tutor lesson just ended. From its plan, what was said and how 
 Use what was taught; don't add facts the lesson and the subject don't support.`
 
 /** Make the pack for a lesson that ended (nothing if too little was taught). Notes, mind map and flashcards go into
- *  Studyhall; the rest stays with the lesson. */
+ *  Armillary; the rest stays with the lesson. */
 export async function makePack(run: LessonRun): Promise<LessonPack | null> {
   if (run.pack?.made) return run.pack as unknown as LessonPack
   const said = run.transcript.filter((t) => t.who === 'nova').length

@@ -1,7 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Studyhall</string>
-    <string name="title_activity_main">Studyhall</string>
+    <string name="app_name">Armillary</string>
+    <string name="title_activity_main">Armillary</string>
     <string name="package_name">com.studyhall.app</string>
     <string name="custom_url_scheme">com.studyhall.app</string>
+    <string name="share_to">Save to a module</string>
+    <string name="widget_name">Next class and a question</string>
+    <string name="widget_about">Your next class, what’s due, and one question to answer on the spot.</string>
 </resources>

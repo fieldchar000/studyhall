@@ -1,5 +1,5 @@
 // Copied from Roamies 0.1.41 (showcase/roamies/minis.js) by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies
-// Studyhall changes: only the colours (your dark blue and light blue instead of teal).
+// Armillary changes: only the colours (your dark blue and light blue instead of teal).
 // The mini agent: a small version of the Sidekick (the LED-matrix dither blob in its five-colour palette, ordered
 // dither, 3x3 dots on a 4 px grid at 2x, pixel eyes) drawn on a small canvas, in the poses of a background agent's
 // life: hatch, fly, work, wait, done, fail, stop. Also the pixel-art file icons of the "made" shelf and fileKind.

@@ -64,8 +64,9 @@ jobs:
           rm -f "$RUNNER_TEMP/studyhall.keystore"
           cp android/app/build/outputs/apk/release/app-release.apk Studyhall.apk
           if gh release view "$TAG" > /dev/null 2>&1; then
-            cp Studyhall.apk "Studyhall-${TAG#v}.apk"
-            gh release upload "$TAG" Studyhall.apk "Studyhall-${TAG#v}.apk" --clobber
+            # (installed phones look for Studyhall.apk, the name from before the rename)
+            cp Studyhall.apk Armillary.apk
+            gh release upload "$TAG" Studyhall.apk Armillary.apk --clobber
           else
             echo "No release called $TAG (test build) — the app is kept as a workflow artifact only."
           fi

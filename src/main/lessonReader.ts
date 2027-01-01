@@ -4,7 +4,7 @@
 //  • read every slide or page's text (and a deck's speaker notes) in one go, cheaply, as text;
 //  • see any slide or page as a picture when it has a diagram (on demand, kept on this PC so it's never made twice),
 //    and show it on a card with labels (Roamies' photo cards fetch it from https://lesson.studyhall.app/…, an address
-//    only Studyhall answers);
+//    only Armillary answers);
 //  • turn to a slide or page in the app itself (or find a bit of a web page), so it can ring it on your real screen.
 // It only reads: nothing is edited or saved, and PowerPoint is never closed (your own decks stay as they are).
 // Turning pages needs "Turn pages and scroll" on (Nova's page).
@@ -43,7 +43,7 @@ export type Lesson = {
 const lessons = new Map<string, Lesson>()
 const pdfBytes = new Map<string, Uint8Array>()
 const cacheDir = (): string => join(app.getPath('userData'), 'cache', 'lessons')
-// Studyhall's main window reads PDFs (its own PDF library runs there): main.tsx answers 'lesson:pdf'.
+// Armillary's main window reads PDFs (its own PDF library runs there): main.tsx answers 'lesson:pdf'.
 let pdfSeq = 0
 const pdfWaiting = new Map<number, (r: string) => void>()
 ipcMain.on('lesson:pdfDone', (_e, m: { id: number; result: string }) => {
@@ -52,7 +52,7 @@ ipcMain.on('lesson:pdfDone', (_e, m: { id: number; result: string }) => {
 })
 function pdfAsk(op: 'text' | 'page', payload: { data: Uint8Array; n?: number; width?: number; key?: string }): Promise<string> {
   const w = BrowserWindow.getAllWindows().find((x) => !x.isDestroyed() && /index\.html$/.test(x.webContents.getURL()))
-  if (!w) return Promise.resolve('error: Studyhall’s window isn’t open.')
+  if (!w) return Promise.resolve('error: Armillary’s window isn’t open.')
   return new Promise((res) => {
     const id = ++pdfSeq
     const t = setTimeout(() => {
@@ -251,7 +251,7 @@ async function pdfFrom(source: string): Promise<Uint8Array | string> {
     const headers = { 'User-Agent': 'Mozilla/5.0 Studyhall' }
     const isPdf = (r: Response | null): boolean => !!r?.ok && (/pdf/i.test(r.headers.get('content-type') ?? '') || (isPdfUrl(source) && !/html/i.test(r.headers.get('content-type') ?? '')))
     let res = await net.fetch(source, { headers }).catch(() => null)
-    // Refused (it needs a login): your school portal's PDFs open with the sign-in Studyhall already has for PoliteMall.
+    // Refused (it needs a login): your school portal's PDFs open with the sign-in Armillary already has for PoliteMall.
     if (!isPdf(res)) {
       const again = await session.fromPartition('persist:politemall').fetch(source, { headers }).catch(() => null)
       if (isPdf(again)) res = again

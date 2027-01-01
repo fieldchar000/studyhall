@@ -11,7 +11,7 @@ export interface OculusState {
   version?: string // short commit id
   url?: string // the local server, while running
   updateAvailable?: string // short id of a newer version on GitHub
-  packs?: string[] // Studyhall additions in place (e.g. Singapore traffic cameras)
+  packs?: string[] // Armillary additions in place (e.g. Singapore traffic cameras)
   packsSkipped?: string[] // additions this version of God's Eye View can't take
   ltaKey?: boolean // an LTA DataMall key is saved (all Singapore cameras)
 }
@@ -1058,12 +1058,12 @@ export interface Prefs {
   notifyBudgets?: boolean // a category reaches 80% / 100% of its monthly budget (default on)
   notifyPeople?: boolean // birthdays and anniversaries, with gift ideas (default on)
   notifyCheckin?: boolean // evening check-in nudge and Sunday weekly review (default on)
-  voiceWake?: boolean // listen for "Hey Bauer" (PC: while Studyhall runs, even in the tray)
+  voiceWake?: boolean // listen for "Hey Bauer" (PC: while Armillary runs, even in the tray)
   voiceSensitivity?: number // 0–100, how readily "Hey Bauer" is accepted (default 50)
   bauerConfirm?: boolean // show the checklist before Bauer changes anything (default off: he just does it, with Undo)
   bauerTalk?: boolean // Bauer says out loud what he did (default on)
   bauerOrb?: boolean // PC: Bauer floats at the edge of the screen (default on)
-  bauerOnlyWhenOpen?: boolean // Bauer stops listening and leaves the screen when Studyhall is closed (default on)
+  bauerOnlyWhenOpen?: boolean // Bauer stops listening and leaves the screen when Armillary is closed (default on)
   sky?: 'nebula' | 'blackhole' | 'galaxy' | 'off' // the live sky behind every page (default nebula)
   // Nova (the assistant, formerly Bauer)
   novaName?: NovaName // what you call it; the wake word follows (default Nova)
@@ -1085,7 +1085,7 @@ export interface Prefs {
   novaTeachSpeedSet?: boolean // they moved the teaching speed slider themselves
   novaTeachSpeed?: number // the voice's speed when explaining or teaching (default 0.85, a little slower)
   novaDuck?: boolean // other apps' sound goes quieter while you hold the talk key (default on)
-  politeTasks?: boolean // PoliteMall quizzes and assignments become Studyhall tasks (default on)
+  politeTasks?: boolean // PoliteMall quizzes and assignments become Armillary tasks (default on)
   politeNotify?: boolean // a notification for new PoliteMall announcements, files and grades (default on)
   novaHideIdle?: boolean // the globe disappears when it's not needed and comes back when you talk to it (default off)
   novaVoice?: string // Kokoro voice (default af_heart)
@@ -1174,7 +1174,7 @@ export interface Api {
     lookup(url: string): Promise<EmbedInfo | null>
     /** Open a Spotify link in the Spotify desktop app (falls back to the browser). */
     openSpotify(url: string): Promise<void>
-    /** Open the full Spotify web player in a Studyhall window (sign in once; full tracks). */
+    /** Open the full Spotify web player in an Armillary window (sign in once; full tracks). */
     openPlayer(url?: string): Promise<{ widevine: boolean }>
   }
   search(query: string): Promise<SearchResult[]>
@@ -1316,11 +1316,20 @@ export interface Api {
   }
   /** Nova's Claude brain (PC only). */
   /** Nova's conversation (PC): one fast Claude call per request, with Nova's tools, speaking as it streams. */
-  /** PoliteMall (Brightspace): you sign in yourself in its window; Studyhall reads your courses (read-only). */
+  /** PoliteMall (Brightspace): you sign in yourself in its window; Armillary reads your courses (read-only). */
   /** GK's space (main/gkspace.ts): the TL;DR of the last 24 hours, and adding YouTube channels and subreddits. */
   gk: {
     tldr(fresh?: boolean): Promise<{ at: number; bullets: { text: string; source: string; link?: string }[] }>
     addSource(kind: 'youtube' | 'reddit', value: string): Promise<string>
+  }
+  /** (PC) The Workshop's moving parts (main/workshop.ts); the picks themselves are shared/workshop.json. */
+  workshop: {
+    state(): Promise<{ mine: WorkshopRepo[]; saved: string[]; finds: WorkshopRepo[]; foundAt: number | null; claude: boolean }>
+    finds(): Promise<WorkshopRepo[]>
+    add(link: string): Promise<WorkshopRepo>
+    remove(repo: string): Promise<void>
+    save(repo: string, on: boolean): Promise<string[]>
+    explain(repo: string): Promise<WorkshopExplained>
   }
   /** (PC) Money beyond logging (main/moneyMore.ts): a receipt photo read into entries, and what's changed. */
   moneyMore: {
@@ -1331,7 +1340,9 @@ export interface Api {
   /** (PC only) the Claude chat beside what you're studying (main/studyChat.ts) */
   chat: {
     /** tag: marks this answer's pieces in onText */
-    ask(tag: string, id: string | null, question: string, context: import('../main/studyChat').ChatContext): Promise<import('../main/studyChat').ChatThread>
+    ask(tag: string, id: string | null, question: string, context: import('../main/studyChat').ChatContext, model?: 'haiku' | 'sonnet' | 'opus'): Promise<import('../main/studyChat').ChatThread>
+    /** % of this week's Claude used by work that started by itself */
+    background(): Promise<number>
     refresher(tag: string, context: import('../main/studyChat').ChatContext): Promise<string>
     weekRefresher(weekId: string): Promise<{ title: string; moduleId: string; text: string } | null>
     /** recall questions from a piece of text; how many were made */
@@ -1340,6 +1351,19 @@ export interface Api {
     thread(id: string): Promise<import('../main/studyChat').ChatThread | null>
     remove(id: string): Promise<void>
     onText(cb: (tag: string, text: string) => void): () => void
+  }
+  /** (PC) what the phone will have for your next day of classes */
+  phonePrep(): Promise<import('../main/phonePrep').PrepStatus | null>
+  maker: {
+    /** makes a page from your files and files it; its material id */
+    make(a: { ask: string; moduleId: string | null; weekId: string | null; form?: string; model?: string }): Promise<string>
+    change(id: string, ask: string, model?: string): Promise<void>
+    undo(id: string): Promise<void>
+    spec(id: string): Promise<Omit<import('../maker/spec').Spec, 'js' | 'before'> & { canUndo: boolean }>
+    explain(id: string, given: string): Promise<{ grade: 'got' | 'partly' | 'missed'; feedback: string } | null>
+    /** a copy anyone can open; where it was saved */
+    share(id: string): Promise<string | null>
+    onStage(cb: (stage: string) => void): () => void
   }
   garden: {
     view(): Promise<import('./garden').GardenView>
@@ -1386,7 +1410,7 @@ export interface Api {
     sync(): Promise<PoliteStatus>
     signOut(): Promise<void>
     onChanged(cb: (s: PoliteStatus) => void): () => void
-    /** The PoliteMall page: what Studyhall read (due, new, courses, grades). */
+    /** The PoliteMall page: what Armillary read (due, new, courses, grades). */
     page(): Promise<unknown>
     /** Brightspace inside the page, over this area (CSS px of the window). */
     show(rect: { x: number; y: number; width: number; height: number }): Promise<void>
@@ -1557,7 +1581,7 @@ export interface Api {
     /** (orb window) a drawing to play (Roamies' ink segment), or clear */
     onInk(cb: (op: { play?: unknown; clear?: Record<string, unknown>; reminders?: Record<string, unknown>; stale?: boolean; click?: { x: number; y: number }; agents?: unknown; agent?: Record<string, unknown>; pen?: unknown; panel?: { op: 'open' | 'status' | 'append' | 'end' | 'fail' | 'close'; text?: string } }) => void): () => void
     /** (orb window) where its layer is on the screen (DIP) */
-    /** Where your mouse is on the globe's layer (watched by Studyhall itself, so the globe can always be grabbed). */
+    /** Where your mouse is on the globe's layer (watched by Armillary itself, so the globe can always be grabbed). */
     onCursor(cb: (p: { x: number; y: number }) => void): () => void
     onLayer(cb: (b: { x: number; y: number }) => void): () => void
     /** (orb window) news from a drawing: a card closed, a quiz answered, a segment started */
@@ -1601,3 +1625,21 @@ export interface Api {
 
 /** PoliteMall's connection: off (never signed in), signed in (with when it last read it), signed out (the session ran out), checking, or an error. */
 export type PoliteStatus = { state: 'off' | 'signed-in' | 'signed-out' | 'checking' | 'error'; at: string | null; courses: number; error: string | null }
+
+/** One open-source project in the Workshop. for: U Unreal, A any engine, B Blender, L Unity (to learn from), O Houdini, W web. */
+export interface WorkshopRepo {
+  repo: string
+  cat: string
+  for: string
+  text: string
+  stars: number
+  licence: string
+  pushed: string
+  archived?: boolean
+  talos?: string
+}
+export interface WorkshopExplained {
+  what: string
+  steps: string[]
+  watch: string
+}

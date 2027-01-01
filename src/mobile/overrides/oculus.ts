@@ -2,7 +2,7 @@
 
 import type { OculusState } from '@shared/types'
 
-const state: OculusState = { phase: 'error', message: 'Oculus Dei runs on your laptop — open it in Studyhall there.' }
+const state: OculusState = { phase: 'error', message: 'Oculus Dei runs on your laptop — open it in Armillary there.' }
 export const initOculus = async (): Promise<void> => {}
 export const oculusState = (): OculusState => state
 export const installOculus = async (): Promise<OculusState> => state

@@ -235,7 +235,7 @@ function JarvisCard({ name, prefs, save }: { name: string; prefs: Prefs | null |
 
 function TutorCard({ name, prefs, save }: { name: string; prefs: Prefs | null | undefined; save: (p: Partial<Prefs>) => void }): React.JSX.Element {
   const [lessons, setLessons] = useState<{ name: string; path: string; at: string; mb: number }[] | null>(null)
-  // The lesson being watched, in Studyhall's own player (it plays these recordings and can skip around in them).
+  // The lesson being watched, in Armillary's own player (it plays these recordings and can skip around in them).
   const [watching, setWatching] = useState<{ name: string; path: string } | null>(null)
   useEffect(() => {
     if (!watching) return
@@ -452,7 +452,7 @@ function PromisesCard({ name }: { name: string }): React.JSX.Element {
     <section className="card rounded-2xl p-5">
       <h2 className="font-semibold">Promises</h2>
       <p className="mt-1 text-[13px] text-muted">
-        What you told {name} you’d do, and your reminders. {name} reminds you out loud when one is due; it only puts things in Studyhall’s tasks when you ask (“put it in Studyhall”).
+        What you told {name} you’d do, and your reminders. {name} reminds you out loud when one is due; it only puts things in Armillary’s tasks when you ask (“put it in Armillary”).
       </p>
       <h3 className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted">Today</h3>
       <ul className="mt-1 flex flex-col">
@@ -643,7 +643,7 @@ const APP_NAMES: Record<string, string> = {
   spotify: 'Spotify',
   'notepad++': 'Notepad++',
   notepad: 'Notepad',
-  studyhall: 'Studyhall'
+  studyhall: 'Armillary'
 }
 
 function useEars(): EarsStatus | null {
@@ -949,7 +949,7 @@ export function NovaPage(): React.JSX.Element {
                     </button>
                   )}
                   <button className="nova-quiet" onClick={() => setConfirm('remove')}>
-                    Remove Claude from Studyhall
+                    Remove Claude from Armillary
                   </button>
                 </>
               )}
@@ -957,7 +957,7 @@ export function NovaPage(): React.JSX.Element {
                 <div className="nova-confirm">
                   <span>
                     {confirm === 'disconnect'
-                      ? `Sign Studyhall out of Claude? ${name} uses the offline brain until you connect again.`
+                      ? `Sign Armillary out of Claude? ${name} uses the offline brain until you connect again.`
                       : `Sign out and delete Claude Code (${claude.sizeMb} MB) and everything it stored from this PC?`}
                   </span>
                   <button
@@ -979,7 +979,7 @@ export function NovaPage(): React.JSX.Element {
           )}
           {!phone && claude && !claude.signedIn && (
             <p className="mt-2 max-w-[70ch] text-xs text-muted">
-              Connecting downloads Anthropic’s own Claude Code program and opens Claude’s sign-in page in your browser. You sign in there, so Studyhall never sees your password. Until you connect,{' '}
+              Connecting downloads Anthropic’s own Claude Code program and opens Claude’s sign-in page in your browser. You sign in there, so Armillary never sees your password. Until you connect,{' '}
               {name} uses the model on this PC.
             </p>
           )}

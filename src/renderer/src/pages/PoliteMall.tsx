@@ -1,4 +1,4 @@
-// PoliteMall: the real Brightspace (signed in) on the left, and on the right what Studyhall read from it: what's due
+// PoliteMall: the real Brightspace (signed in) on the left, and on the right what Armillary read from it: what's due
 // (quizzes first), what's new, each course's weeks with buttons for Nova, grades, and a search across all of it.
 // Read-only: nothing is ever submitted or posted. (main/politePage.ts)
 
@@ -117,7 +117,7 @@ export function PoliteMallPage(): React.JSX.Element {
     return out.slice(0, 60)
   }, [q, data])
 
-  if (isPhoneApp()) return <div className="p-6 text-sm text-muted">PoliteMall lives in Studyhall on your PC.</div>
+  if (isPhoneApp()) return <div className="p-6 text-sm text-muted">PoliteMall lives in Armillary on your PC.</div>
 
   const due = (data?.due ?? []).filter((d) => !onlyQuizzes || d.kind === 'quiz')
   const soon = due.filter((d) => !d.done && Date.parse(d.due) < Date.now() + 3 * 864e5)
@@ -165,7 +165,7 @@ export function PoliteMallPage(): React.JSX.Element {
 
   return (
     <div className="flex h-full min-h-0 gap-3 p-3">
-      {/* Brightspace itself (Studyhall's own signed-in PoliteMall session) */}
+      {/* Brightspace itself (Armillary's own signed-in PoliteMall session) */}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-center gap-2 text-sm">
           <h1 className="font-semibold">PoliteMall</h1>
@@ -194,7 +194,7 @@ export function PoliteMallPage(): React.JSX.Element {
         <div ref={box} className="min-h-0 flex-1 overflow-hidden rounded-xl border border-line bg-[#0b1530]" />
       </div>
 
-      {/* What Studyhall read from it */}
+      {/* What Armillary read from it */}
       <aside className="card flex w-[350px] shrink-0 flex-col rounded-2xl p-3">
         <input className="field-boxed mb-2 text-sm" placeholder="Search all your courses…" value={q} onChange={(e) => setQ(e.target.value)} />
         {q.trim() ? (
@@ -344,7 +344,7 @@ export function PoliteMallPage(): React.JSX.Element {
                     )}
                   </div>
                 ))}
-              {!data?.courses.length && tab !== 'new' && <p className="text-xs text-muted">Sign in on the left; your courses show here once Studyhall has read them.</p>}
+              {!data?.courses.length && tab !== 'new' && <p className="text-xs text-muted">Sign in on the left; your courses show here once Armillary has read them.</p>}
             </div>
           </>
         )}
@@ -359,7 +359,7 @@ export function PoliteMallPage(): React.JSX.Element {
             Notify me about new announcements, files and grades
           </label>
           {!!data?.names?.length && <CourseNames rows={data.names} onSaved={load} />}
-          <span>Checks every 8 hours while Studyhall is open. Read-only: nothing is ever submitted.</span>
+          <span>Checks every 8 hours while Armillary is open. Read-only: nothing is ever submitted.</span>
         </div>
       </aside>
     </div>

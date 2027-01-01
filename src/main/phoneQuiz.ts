@@ -1,6 +1,6 @@
 // When the phone asks you a quick quiz. The phone works out the next few days of reminders itself (after each class, a
 // 3-question quiz every few hours, and the day's full recall at 9:30 pm) and hands them to Android, so they come even
-// with Studyhall closed and the laptop shut. The questions are already on the phone (synced). Planned again whenever
+// with Armillary closed and the laptop shut. The questions are already on the phone (synced). Planned again whenever
 // something changes: a quiz done pushes the next one back. Shared code: only the phone schedules (mobile/main.ts).
 import { getDb, getSetting, list, setSetting } from './db'
 import { recallDoneToday, recallOverview, SIZES, type QuizAsk } from './recallQuiz'
@@ -47,14 +47,14 @@ const at = (day: Date, hhmm: string): number => {
   return d.getTime()
 }
 
-type Busy = { start: number; end: number; moduleId: string | null }
+export type Busy = { start: number; end: number; moduleId: string | null; title: string; room: string }
 /** That day's classes (the timetable, within its term dates) and events with a time (your calendar and its feeds). */
-function busyOn(day: Date, mods: { id: string; code: string; name: string }[]): Busy[] {
+export function busyOn(day: Date, mods: { id: string; code: string; name: string }[]): Busy[] {
   const wd = ((day.getDay() + 6) % 7) + 1
   const key = ymd(day)
-  const out: Busy[] = list<{ module_id: string; weekday: number; start_time: string; end_time: string; valid_from: string | null; valid_to: string | null }>('timetable_slots')
+  const out: Busy[] = list<{ module_id: string; weekday: number; start_time: string; end_time: string; valid_from: string | null; valid_to: string | null; location?: string | null }>('timetable_slots')
     .filter((s) => s.weekday === wd && (!s.valid_from || s.valid_from.slice(0, 10) <= key) && (!s.valid_to || s.valid_to.slice(0, 10) >= key))
-    .map((s) => ({ start: at(day, s.start_time), end: at(day, s.end_time), moduleId: s.module_id }))
+    .map((s) => ({ start: at(day, s.start_time), end: at(day, s.end_time), moduleId: s.module_id, title: 'Class', room: s.location ?? '' }))
   const from = new Date(at(day, '00:00')).toISOString()
   const to = new Date(at(day, '00:00') + 864e5).toISOString()
   type Ev = { title: string; start_at: string; end_at: string; module_id?: string | null }
@@ -74,7 +74,7 @@ function busyOn(day: Date, mods: { id: string; code: string; name: string }[]): 
     const m = mods.find((x) => x.id === e.module_id) ?? mods.find((x) => [x.name, x.code].some((w) => w.trim().length > 2 && t.includes(` ${w.toLowerCase().trim()} `)))
     // The same class in the timetable and the calendar counts once.
     if (out.some((b) => Math.abs(b.end - end) < 15 * MIN && (!m || b.moduleId === m.id))) continue
-    out.push({ start, end, moduleId: m?.id ?? null })
+    out.push({ start, end, moduleId: m?.id ?? null, title: e.title, room: '' })
   }
   return out
 }

@@ -18,7 +18,7 @@ export function UpdateBanner(): React.JSX.Element | null {
   const s = useUpdateState()
   if (s?.status !== 'ready') return null
   return (
-    <button onClick={() => void api.app.installUpdate()} className="rounded-lg bg-accent px-2.5 py-2 text-left text-xs text-on-accent hover:opacity-90" title="Saves everything, installs, and reopens Studyhall">
+    <button onClick={() => void api.app.installUpdate()} className="rounded-lg bg-accent px-2.5 py-2 text-left text-xs text-on-accent hover:opacity-90" title="Saves everything, installs, and reopens Armillary">
       <div className="font-semibold">Update {s.version} ready</div>
       <div className="opacity-90">{isPhoneApp() ? 'Tap to download the new app' : 'Click to restart & install'}</div>
     </button>
@@ -39,7 +39,7 @@ export function UpdatesCard({ version }: { version?: string }): React.JSX.Elemen
       case 'downloading':
         return `Downloading version ${s.version}… ${s.percent}%`
       case 'ready':
-        return isPhoneApp() ? `Version ${s.version} is out — download it and Android will update Studyhall (your data stays).` : `Version ${s.version} is ready to install.`
+        return isPhoneApp() ? `Version ${s.version} is out — download it and Android will update Armillary (your data stays).` : `Version ${s.version} is ready to install.`
       case 'error':
         return `Couldn't check for updates (${s.message}). It will try again later.`
       default:
@@ -50,7 +50,7 @@ export function UpdatesCard({ version }: { version?: string }): React.JSX.Elemen
     <section className="card p-5 text-sm">
       <h2 className="mb-1 font-semibold">Updates</h2>
       <p className="mb-3 text-muted">
-        Studyhall {version} · {text()}
+        Armillary {version} · {text()}
       </p>
       <div className="flex gap-2">
         {s?.status === 'ready' ? (

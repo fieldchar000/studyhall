@@ -1,5 +1,5 @@
 // Copied from Roamies 0.1.41 (showcase/roamies/glass.js) by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies
-// Studyhall changes: only the colours (your dark blue and light blue instead of teal).
+// Armillary changes: only the colours (your dark blue and light blue instead of teal).
 // The card look shared by the Sidekick's own UI (bubbles, the thinking tag, task tags, the step list): the same
 // stepped corners, dark glass, teal edge, glint and Martian Mono as the drawings' cards (ink.js) and the reminders.
 (() => {

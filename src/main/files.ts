@@ -118,7 +118,7 @@ export async function pickMaterials(win: BrowserWindow, target: MaterialPlace | 
 export async function readMaterial(id: string): Promise<PickedDoc | null> {
   const m = get<Material>('materials', id)
   if (!m?.local_path) return null
-  if (!(await ensureLocalFile(m))) throw new Error('This file isn’t on this device yet. Open Studyhall on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.')
+  if (!(await ensureLocalFile(m))) throw new Error('This file isn’t on this device yet. Open Armillary on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.')
   const [doc] = await readDocs([absolutePath(m)])
   return doc ? { ...doc, name: m.file_name } : null
 }
@@ -140,7 +140,7 @@ export async function pickAndImport(win: BrowserWindow, weekId: string): Promise
 export async function openExternal(id: string): Promise<void> {
   const m = get<Material>('materials', id)
   if (!m?.local_path) return
-  if (!(await ensureLocalFile(m))) throw new Error('This file isn’t on this device yet. Open Studyhall on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.')
+  if (!(await ensureLocalFile(m))) throw new Error('This file isn’t on this device yet. Open Armillary on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.')
   const path = absolutePath(m)
   if (RISKY.has(extname(path).toLowerCase())) {
     shell.showItemInFolder(path)
@@ -248,7 +248,7 @@ export async function pickPapers(win: BrowserWindow, moduleId: string | null): P
 export async function paperDoc(id: string): Promise<PickedDoc | null> {
   const p = get<ExamPaper>('exam_papers', id)
   if (!p?.local_path) return null
-  if (!(await ensureLocalFile(p, 'exam_papers'))) throw new Error('This file isn’t on this device yet. Open Studyhall on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.')
+  if (!(await ensureLocalFile(p, 'exam_papers'))) throw new Error('This file isn’t on this device yet. Open Armillary on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.')
   const [doc] = await readDocs([absolutePath(p)])
   return doc ? { ...doc, name: p.file_name } : null
 }
@@ -256,7 +256,7 @@ export async function paperDoc(id: string): Promise<PickedDoc | null> {
 export async function openPaperExternal(id: string): Promise<void> {
   const p = get<ExamPaper>('exam_papers', id)
   if (!p?.local_path) return
-  if (!(await ensureLocalFile(p, 'exam_papers'))) throw new Error('This file isn’t on this device yet. Open Studyhall on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.')
+  if (!(await ensureLocalFile(p, 'exam_papers'))) throw new Error('This file isn’t on this device yet. Open Armillary on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.')
   const path = absolutePath(p)
   if (RISKY.has(extname(path).toLowerCase())) return shell.showItemInFolder(path)
   const error = await shell.openPath(path)
@@ -281,7 +281,7 @@ export async function savePhoto(data: Uint8Array): Promise<{ local_path: string;
   return { local_path: rel, size_bytes: data.length }
 }
 
-const IMAGE_TYPES: Record<string, string> = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }
+const IMAGE_TYPES: Record<string, string> = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif' }
 
 export async function serveMaterial(request: Request): Promise<Response> {
   const id = new URL(request.url).pathname.split('/')[1] ?? ''
@@ -298,7 +298,7 @@ export async function serveMaterial(request: Request): Promise<Response> {
     (paper ? ({ ...paper, kind: kindFor(extname(paper.local_path ?? '').toLowerCase()) } as unknown as Material) : null)
   if (!m?.local_path) return new Response('Not found', { status: 404 })
   if (!(await ensureLocalFile(m, paper ? 'exam_papers' : 'materials'))) {
-    return new Response('This file isn’t on this device yet. Open Studyhall on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.', {
+    return new Response('This file isn’t on this device yet. Open Armillary on the PC it was added on, with Wi-Fi sharing on and both on the same Wi-Fi — or turn on “Sync file” there.', {
       status: 404,
       headers: { 'content-type': 'text/plain; charset=utf-8' }
     })
@@ -306,7 +306,7 @@ export async function serveMaterial(request: Request): Promise<Response> {
   const file = await net.fetch(pathToFileURL(absolutePath(m)).toString())
   if (!file.ok) return new Response('Missing file', { status: 404 })
   const headers: Record<string, string> = {
-    'content-type': CONTENT_TYPES[m.kind],
+    'content-type': IMAGE_TYPES[extname(m.local_path).toLowerCase().replace('.jpeg', '.jpg')] ?? CONTENT_TYPES[m.kind],
     'x-content-type-options': 'nosniff'
   }
   if (m.kind === 'html') headers['content-security-policy'] = HTML_CSP

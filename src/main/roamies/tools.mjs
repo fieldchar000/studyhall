@@ -1,4 +1,4 @@
-// Copied from Roamies 0.1.41 by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies (tauri/sidecar/tools.mjs). Studyhall changes: an optional photoFetch (Studyhall answers its lesson pictures), an optional shotBusy (where a screenshot is busy, so cards go on its empty parts), an optional iconFetch (the drawings of a scene card), and an optional hostShot (the host takes the screenshot, as on Linux), used by automated test copies so they never capture your real screen.
+// Copied from Roamies 0.1.41 by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies (tauri/sidecar/tools.mjs). Armillary changes: an optional photoFetch (Armillary answers its lesson pictures), an optional shotBusy (where a screenshot is busy, so cards go on its empty parts), an optional iconFetch (the drawings of a scene card), and an optional hostShot (the host takes the screenshot, as on Linux), used by automated test copies so they never capture your real screen.
 // The agent's tools: screen capture, reading and working other apps (the "hands" helper), files, commands,
 // web pages and memory. Every file, command, URL and open goes through safety.mjs first.
 import { execFile, spawn } from 'node:child_process';
@@ -237,7 +237,7 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
   const where = workdir === HOME ? "the user's home folder" : `its working folder (${workdir})`;
   let axNudged = 0;
   let lastShot = null; // how the latest screenshot's pixels map to screen points (see pointing.mjs)
-  // Studyhall: where the screenshot is busy (text, lines, pictures), as screen rectangles, so cards go on its empty
+  // Armillary: where the screenshot is busy (text, lines, pictures), as screen rectangles, so cards go on its empty
   // parts: a slide or page that fills the screen leaves no room beside it.
   async function noteBusy(file, area, iw, ih) {
     if (!shotBusy || !lastShot || lastShot.unmapped || !area || !iw || !ih) return;
@@ -245,7 +245,7 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
       const cells = await shotBusy(file);
       const sx = area[2] / iw, sy = area[3] / ih;
       lastShot.busy = cells.slice(0, 900).map(([x, y, w, h]) => [area[0] + x * sx, area[1] + y * sy, w * sx, h * sy]);
-      onBusy?.(lastShot.busy, area); // (Studyhall: is there room on the screen for cards?)
+      onBusy?.(lastShot.busy, area); // (Armillary: is there room on the screen for cards?)
     } catch { /* cards just go where they would have */ }
   }
   let lastRead = null; // { win, controls } from the latest read_window, to catch ids that went stale
@@ -346,14 +346,14 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
   }
   // target: "screen", "front" (the window you're working in), an app name ("browser", "Safari", "Figma"),
   // or "window:<id>" from list_windows. Apps that are open but hidden or minimised are brought forward.
-  // Studyhall: aroundShot hides the host's own overlay for the moment it takes (when it's being recorded).
+  // Armillary: aroundShot hides the host's own overlay for the moment it takes (when it's being recorded).
   async function screenshot(a, ctx) { return aroundShot ? aroundShot(() => screenshotNow(a, ctx)) : screenshotNow(a, ctx); }
   async function screenshotNow({ target = 'screen' } = {}, ctx) {
     const file = path.join(os.tmpdir(), `sidekick-${Date.now()}.jpg`);
     // Windows without the helper (or when it fails on the whole screen): PowerShell's screenshot below.
     const viaHands = process.platform === 'darwin' || (process.platform === 'win32' && HANDS);
     const t = String(target || 'screen').trim();
-    // Studyhall: a screenshot the host takes (automated tests: a test window, never your real screen).
+    // Armillary: a screenshot the host takes (automated tests: a test window, never your real screen).
     if (hostShot) {
       const res = await hostShot({ file, target: t });
       if (!res?.ok) throw new Error(res?.error || 'Screen capture failed.');
@@ -417,7 +417,7 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
   // Parts (p1 …) stay editable meanwhile.
   const parts = createParts();
   // Pictures looked at with see_photo: a photo's labels are only drawn on one of these.
-  const photos = createPhotos(photoFetch ? { fetchImpl: photoFetch } : {}); // (Studyhall: photoFetch answers its lesson pictures)
+  const photos = createPhotos(photoFetch ? { fetchImpl: photoFetch } : {}); // (Armillary: photoFetch answers its lesson pictures)
   const buttons = new Map(); // part id → the button's action, for when it's clicked
   const quizzes = new Map(); // part id → the quiz drawn there, to score what was clicked
   // Parts of drawings that go by themselves (the tour, the setup showcase): about no window, so switching windows keeps them.
@@ -513,7 +513,7 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
         return (await hands('ocr-find', where, String(find), 'all').catch(() => null))?.matches ?? [];
       },
       async findText(find) {
-        // (Studyhall: tutor mode's lesson window knows where each word of its slide is, from the file itself)
+        // (Armillary: tutor mode's lesson window knows where each word of its slide is, from the file itself)
         const onSlide = lessonWords?.(String(find));
         if (onSlide) return { bounds: onSlide, text: String(find), role: 'text' };
         if (lessonArea?.()) throw new Error(`"${find}" isn't on the slide showing. Use the words exactly as they're written on it (a few words from one line), or show_slide the page they're on first.`);
@@ -660,7 +660,7 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
     const stopped = () => { if (ctx?.signal?.aborted) clearAllInk(); return 'Stopped.'; };
     // Where there's room for cards: the screen minus the front window; and what's on it, so names avoid covering words.
     const hasCards = beats.some((b) => b.marks.some((m) => CARDS.includes(m.kind)));
-    // (Studyhall: in the lesson window, cards go beside the slides, never on them or on its buttons)
+    // (Armillary: in the lesson window, cards go beside the slides, never on them or on its buttons)
     const area = lessonArea?.() ?? null;
     const win = area ? area.win : hasCards && HANDS ? (await hands('locate', 'front').catch(() => null))?.window?.bounds ?? null : null;
     const busy = area ? area.busy : lastRead?.turn === turn ? lastRead.controls.filter((c) => !c.offscreen && c.bounds).slice(0, 300).map((c) => c.bounds) : lastShot?.turn === turn && lastShot.busy ? lastShot.busy : [];
@@ -693,13 +693,13 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
         else for (const p of parts.trimCards(args.deep ? 1 : LIMITS.cardsShown, (q) => loose.has(q) || pinned.has(q))) { shut.push(p); buttons.delete(p); }
         for (const b of seg) for (const m of b.marks) if (m.action && m.part) buttons.set(m.part, m.action);
         for (const b of seg) for (const m of b.marks) if (m.kind === 'quiz' && m.part) quizzes.set(m.part, m);
-        // (Studyhall: speak gives a line number in tutor mode: the overlay draws that beat when the voice starts its line)
+        // (Armillary: speak gives a line number in tutor mode: the overlay draws that beat when the voice starts its line)
         const out = seg.map((b, j) => { const v = speak(b.say); return { ...b, n: sg.from + j + 1, caption: plain(b.say), voiced: !!v, ...(typeof v === 'number' ? { line: v } : {}) }; });
         said.push(...out.map((b) => b.caption));
         ui({ kind: 'agent', e: { type: 'draw', id, seg: k, beats: out, edits: k ? [] : edits, last: k === segs.length - 1, win, busy: k ? [] : busy, ...(area?.column ? { prefer: area.column, lesson: true, avoid: area.busy } : {}), ...(opts.fade ? { fade: opts.fade } : {}), ...(args.deep ? { deep: true } : {}) } });
         // The first beat must show; later ones queue behind it on the overlay without holding this up.
         if (!k) {
-          // (Studyhall: 45 s, not 15: a second drawing in one answer waits its turn behind the first one's narration.)
+          // (Armillary: 45 s, not 15: a second drawing in one answer waits its turn behind the first one's narration.)
           const started = await inkWait(`${id}:start:0`, 45_000, ctx?.signal);
           if (started === 'stopped') return stopped();
           if (started === 'timeout') throw new Error("The drawing didn't show (the overlay isn't responding).");
@@ -737,7 +737,7 @@ export function createTools({ allowActions, ui, ask, openUrl, onCommitments, foc
     quizDone: (part, picks) => quizNote(quizzes.get(String(part)), picks),
     // A request ended: if it drew nothing, the marks from before it are done with.
     endRequest: () => { if (ink.turn !== turn && parts.screenCount) clearScreenInk(); },
-    // Studyhall: the page under the drawing turned (Nova turned it, or the host saw what's under the marks change):
+    // Armillary: the page under the drawing turned (Nova turned it, or the host saw what's under the marks change):
     // the marks on the screen go, the cards stay, and the model hears it.
     screenCount: () => parts.screenCount,
     pageTurned: (why = 'page') => { if (!parts.screenCount || ink.active || ink.waits.size) return false; clearScreenInk(); onInkGone(why); return true; },
@@ -1112,7 +1112,7 @@ A drawing stays until the user clears it or the window changes; your next drawin
     const b = r?.window?.bounds;
     return Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) ? b : null;
   }
-  // Studyhall: a picture it already took (what they circled) stands in for this request's screenshot, so draw can place
+  // Armillary: a picture it already took (what they circled) stands in for this request's screenshot, so draw can place
   // rings by its pixels without a take_screenshot round trip.
   const useShot = (bounds, iw, ih) => { lastShot = { ...shotMap(bounds, iw, ih, pointScale()), bounds, win: null, turn }; };
   return { tools, hands, whereNow, frontNow, frontBounds, ink: inkEvents, nextTurn: () => ++turn, useShot };

@@ -36,7 +36,7 @@ function PcSide(): React.JSX.Element {
         <input type="checkbox" className="mt-1" checked={on} onChange={(e) => void setPrefs({ lanShare: e.target.checked })} />
         <span>
           <span className="block text-sm">Let my phone fetch files from this PC</span>
-          <span className="block text-xs text-muted">The first time, Windows asks whether to allow Studyhall on your network — choose Allow (private networks).</span>
+          <span className="block text-xs text-muted">The first time, Windows asks whether to allow Armillary on your network — choose Allow (private networks).</span>
         </span>
       </label>
       {on && status?.sharing && (
@@ -44,7 +44,7 @@ function PcSide(): React.JSX.Element {
           ✓ Sharing on {status.addresses.length ? status.addresses.join(', ') : 'this network'} · files are encrypted and only your own devices can ask for them.
         </p>
       )}
-      {on && status && !status.sharing && <p className="mt-2 text-xs text-danger">Couldn’t start sharing. Restart Studyhall and try again.</p>}
+      {on && status && !status.sharing && <p className="mt-2 text-xs text-danger">Couldn’t start sharing. Restart Armillary and try again.</p>}
       {on && !cloud?.signedIn && <p className="mt-2 text-xs text-muted">Sign in (Account &amp; sync above) on both devices — that’s how your phone finds this PC.</p>}
     </section>
   )
@@ -65,7 +65,7 @@ function PhoneSide(): React.JSX.Element {
     setMsg(null)
     try {
       const r = await api.lan.fetchNow()
-      setMsg(r.fetched ? `Got ${r.fetched} file${r.fetched === 1 ? '' : 's'}.${r.missing ? ` ${r.missing} still missing.` : ''}` : r.missing ? `${r.missing} file${r.missing === 1 ? ' is' : 's are'} missing — is your PC on, with Studyhall open, on this Wi-Fi?` : 'You have every file already.')
+      setMsg(r.fetched ? `Got ${r.fetched} file${r.fetched === 1 ? '' : 's'}.${r.missing ? ` ${r.missing} still missing.` : ''}` : r.missing ? `${r.missing} file${r.missing === 1 ? ' is' : 's are'} missing — is your PC on, with Armillary open, on this Wi-Fi?` : 'You have every file already.')
     } finally {
       setBusy(false)
     }
@@ -82,7 +82,7 @@ function PhoneSide(): React.JSX.Element {
         ) : (
           peers.map((p) => (
             <span key={p.name} className={p.reachable ? 'text-ok' : 'text-muted'}>
-              {p.reachable ? '●' : '○'} {p.name} — {p.reachable ? 'connected' : 'not reachable (different Wi-Fi, or Studyhall closed)'}
+              {p.reachable ? '●' : '○'} {p.name} — {p.reachable ? 'connected' : 'not reachable (different Wi-Fi, or Armillary closed)'}
             </span>
           ))
         )}

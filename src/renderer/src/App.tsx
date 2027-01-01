@@ -15,6 +15,10 @@ import { RecallPage } from './pages/Recall'
 import { GuidePage, GuidesPage } from './pages/Guides'
 import { AssignmentsPage } from './pages/Assignments'
 import { GardenPage } from './pages/Garden'
+import { CoursesPage } from './pages/Courses'
+import { ShareSheet } from './components/PhoneBits'
+import { ExplorePage } from './pages/Explore'
+import { MakerPage } from './pages/Maker'
 import { StudyChat } from './components/StudyChat'
 import { ProjectDetailPage } from './pages/ProjectDetail'
 import { ProjectsPage } from './pages/Projects'
@@ -44,6 +48,7 @@ import { NovaPage } from './pages/Nova'
 import { NovaHomePage } from './pages/NovaHome'
 import { BriefingPage } from './pages/dev/Briefing'
 import { FeedsPage } from './pages/dev/Feeds'
+import { WorkshopPage } from './pages/dev/Workshop'
 import { ReadingPage } from './pages/dev/Reading'
 import { CodexPage } from './pages/dev/Codex'
 import { ForecastsPage } from './pages/dev/Forecasts'
@@ -106,9 +111,12 @@ export function App(): React.JSX.Element {
         {route.name === 'tasks' && <TasksPage />}
         {route.name === 'projects' && <ProjectsPage />}
         {route.name === 'project' && <ProjectDetailPage key={route.id} id={route.id} />}
+        {route.name === 'courses' && <CoursesPage module={route.module} week={route.week} />}
+        {route.name === 'explore' && <ExplorePage id={route.id} />}
+        {route.name === 'make' && <MakerPage id={route.id} module={route.module} week={route.week} ask={route.ask} />}
         {route.name === 'modules' && <ModulesPage />}
         {route.name === 'materials' && <MaterialsPage />}
-        {route.name === 'recall' && <RecallPage />}
+        {route.name === 'recall' && <RecallPage ask={route.ask} />}
         {route.name === 'guides' && <GuidesPage />}
         {route.name === 'garden' && <GardenPage />}
         {route.name === 'assignments' && <AssignmentsPage id={route.id} />}
@@ -144,6 +152,7 @@ export function App(): React.JSX.Element {
         {route.name === 'money' && <MoneyPage />}
         {route.name === 'briefing' && <BriefingPage />}
         {route.name === 'feeds' && <FeedsPage />}
+        {route.name === 'workshop' && <WorkshopPage />}
         {route.name === 'reading' && <ReadingPage />}
         {route.name === 'codex' && <CodexPage />}
         {route.name === 'forecasts' && <ForecastsPage />}
@@ -154,6 +163,7 @@ export function App(): React.JSX.Element {
         </div>
       </main>
       <StudyChat />
+      {isPhoneApp() && <ShareSheet />}
       <TaskDrawer />
       <SearchPalette />
       <DevKitUnlock />

@@ -48,7 +48,7 @@ export function assignNudges(now = Date.now()): AssignNudge[] {
       at(due - 4 * DAY, 17),
       'four',
       `Due in 4 days: ${a.title}`,
-      ready ? `Your outline and steps are ready.${left[0] ? ` First: ${left[0].title}` : ''}` : 'Open Studyhall on your laptop and it gathers the brief, the right slides and an outline.'
+      ready ? `Your outline and steps are ready.${left[0] ? ` First: ${left[0].title}` : ''}` : 'Open Armillary on your laptop and it gathers the brief, the right slides and an outline.'
     )
     put(at(due - DAY, 18), 'one', `Due tomorrow: ${a.title}`, steps.length ? (left.length ? `${left.length} step${left.length > 1 ? 's' : ''} left. Next: ${left[0].title}` : 'All steps done. Submit it on PoliteMall if you haven’t.') : 'Have you submitted it?')
     out.push(...days.values())

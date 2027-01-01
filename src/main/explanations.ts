@@ -1,5 +1,5 @@
 // Saving Nova's explanations as notes: your question, what Nova said (the answer and the lines it spoke while drawing)
-// and pictures of the cards it drew, as a note in Studyhall's Notes, filed under the matching module. No AI call: it's
+// and pictures of the cards it drew, as a note in Armillary's Notes, filed under the matching module. No AI call: it's
 // put together here from what was said and drawn. Three ways in: "save that" (the save_explanation tool), the save
 // icon on any card, or the auto-save setting (each explanation added to the day's "Nova notes" page).
 

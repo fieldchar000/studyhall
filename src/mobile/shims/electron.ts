@@ -99,7 +99,7 @@ export const app = {
   quit: (): void => {}
 }
 
-/** Open a website (or app link) outside Studyhall, in the phone's browser / the right app. */
+/** Open a website (or app link) outside Armillary, in the phone's browser / the right app. */
 export function openOutside(url: string): void {
   const a = document.createElement('a')
   a.href = url
@@ -112,7 +112,7 @@ export function openOutside(url: string): void {
 
 export const shell = {
   openExternal: async (url: string): Promise<void> => openOutside(url),
-  openPath: async (_p: string): Promise<string> => 'Opening files in other apps isn’t available on the phone yet — view it here in Studyhall instead.',
+  openPath: async (_p: string): Promise<string> => 'Opening files in other apps isn’t available on the phone yet — view it here in Armillary instead.',
   showItemInFolder: (): void => {}
 }
 

@@ -1,5 +1,5 @@
 // Copied from Roamies 0.1.41 (showcase/roamies/agent-home.js) by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies
-// Studyhall changes: only the colours (your dark blue and light blue instead of teal).
+// Armillary changes: only the colours (your dark blue and light blue instead of teal).
 // The agents' home: a small panel in the top-right corner of the overlay with a row for each background agent
 // (its mini, what it's doing, how long, Stop), Allow / Don't allow when one waits for a yes, and, when one finishes,
 // a "made" shelf under it with what it made as tiles that open with one click. Same frame, glass and type as the

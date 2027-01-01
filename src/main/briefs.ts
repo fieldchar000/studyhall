@@ -215,7 +215,7 @@ const card = (kind: BriefKind, title: string, items: Item[]): BauerCard => ({
   kind: 'timeline',
   title,
   items: items.length ? items.slice(0, 12) : [{ label: 'Free', detail: 'Nothing planned' }],
-  source: 'Studyhall'
+  source: 'Armillary'
 })
 const dueWhen = (iso: string, from: Date): string => {
   const start = new Date(from)

@@ -1,4 +1,4 @@
-// Bauer on the PC screen (outside the Studyhall window). Three tiny transparent windows share
+// Bauer on the PC screen (outside the Armillary window). Three tiny transparent windows share
 // this file: #orb (the floating Bauer), #cards (cards beside your work) and #circle (circle-to-ask).
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'

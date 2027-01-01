@@ -2060,9 +2060,426 @@ body:has(.space-shell)::before { display: none; }
 .ask-chip button:hover {
   background: rgb(255 255 255 / 0.09);
 }
+/* The chat as a window of its own */
+.study-chat.floating {
+  position: fixed;
+  z-index: 66;
+  overflow: hidden;
+  resize: both;
+  min-width: 320px;
+  min-height: 340px;
+  border: 1px solid rgb(165 188 245 / 0.28);
+  border-radius: 18px;
+  background: linear-gradient(200deg, rgb(22 31 64 / 0.9), rgb(7 10 23 / 0.94) 60%);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 28px 70px -18px rgb(0 0 0 / 0.85);
+}
+.study-chat.floating > header {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.study-chat.floating > header:active {
+  cursor: grabbing;
+}
+.chat-bubble {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 66;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgb(165 188 245 / 0.35);
+  border-radius: 50%;
+  background: rgb(22 31 64 / 0.95);
+  color: #dfe6fb;
+  box-shadow: 0 14px 34px -10px rgb(0 0 0 / 0.8);
+}
+.chat-bubble:hover {
+  border-color: rgb(190 208 255 / 0.75);
+}
+.chat-bubble i {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #a9c4ff;
+}
+.chat-usage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px 8px 16px;
+  border-bottom: 1px solid rgb(165 188 245 / 0.1);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.chat-usage > div {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.chat-usage > div > div {
+  flex: 1;
+  height: 4px;
+  min-width: 18px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.12);
+}
+.chat-usage i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #a9c4ff;
+}
+.chat-usage i.high {
+  background: #f0b49c;
+}
+.chat-usage b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+.chat-usage select {
+  border: 1px solid rgb(165 188 245 / 0.22);
+  border-radius: 8px;
+  background: rgb(10 15 34);
+  padding: 4px 6px;
+  color: var(--color-ink);
+}
 /* An open file makes room for the chat */
 .chat-open [data-modal] {
   right: min(400px, 40vw);
+}
+
+/* ---------- Courses ---------- */
+.course-tabs,
+.week-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.course-tabs {
+  margin-bottom: 18px;
+}
+.course-tabs button {
+  background: rgb(5 8 22 / 0.55);
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.course-tabs button i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.course-tabs button:hover {
+  color: var(--color-ink);
+}
+.course-tabs button.on {
+  border-color: rgb(165 188 245 / 0.34);
+  background: rgb(74 98 168 / 0.26);
+  color: var(--color-ink);
+}
+.week-strip {
+  margin-bottom: 16px;
+}
+.week-strip button {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid rgb(165 188 245 / 0.16);
+  border-radius: 12px;
+  background: rgb(5 8 22 / 0.4);
+  font-variant-numeric: tabular-nums;
+}
+.week-strip button.empty {
+  color: var(--color-muted);
+  border-style: dashed;
+}
+.week-strip button:hover,
+.week-strip button.over {
+  border-color: rgb(169 196 255 / 0.6);
+}
+.week-strip button.on {
+  border-color: rgb(169 196 255 / 0.75);
+  background: rgb(74 98 168 / 0.4);
+}
+.week-strip button i {
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #a9c4ff;
+}
+.course-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 16px);
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+.course-row:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+/* ---------- Maker (pages/Maker.tsx) ---------- */
+.maker-tabs {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 7px 12px;
+}
+.maker-tab {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  max-width: 230px;
+  border: 1px solid rgb(165 188 245 / 0.16);
+  border-radius: 9px;
+  color: var(--color-muted);
+  font-size: 13.5px;
+}
+.maker-tab button:first-child {
+  overflow: hidden;
+  padding: 5px 2px 5px 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.maker-tab button:last-child {
+  padding: 8px 9px 8px 6px;
+}
+.maker-tab.on {
+  border-color: rgb(190 208 255 / 0.55);
+  background: rgb(74 98 168 / 0.35);
+  color: var(--color-ink);
+}
+.maker-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b9cdfb;
+  animation: maker-breathe 1.4s ease-in-out infinite;
+}
+@keyframes maker-breathe {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .maker-dot {
+    animation: none;
+  }
+}
+
+/* ---------- Workshop (pages/dev/Workshop.tsx) ---------- */
+.workshop-row {
+  padding: 12px 0;
+  border-bottom: 1px solid rgb(165 188 245 / 0.14);
+}
+.workshop-row:last-child {
+  border-bottom: 0;
+}
+
+/* ---------- Explorer (pages/Explore.tsx) ---------- */
+.explore {
+  position: relative;
+  height: 100%;
+  min-height: 420px;
+  overflow: hidden;
+  background: radial-gradient(70% 62% at 50% 46%, rgb(34 50 98 / 0.55), rgb(5 8 20 / 0.94) 75%);
+}
+.explore-stage {
+  position: absolute;
+  inset: 0;
+}
+.explore-stage canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+.explore-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 28px);
+}
+.explore-list,
+.explore-card,
+.explore-bar {
+  position: absolute;
+  border: 1px solid rgb(165 188 245 / 0.2);
+  border-radius: 16px;
+  background: rgb(10 15 34 / 0.78);
+  backdrop-filter: blur(14px);
+}
+.explore-list {
+  top: 76px;
+  bottom: 104px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  width: 252px;
+  padding: 12px;
+}
+.explore-layer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid rgb(165 188 245 / 0.26);
+  border-radius: 9px;
+  font-size: 12.5px;
+  text-align: left;
+}
+.explore-layer i {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.explore-layer.off {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+.explore-layer.off i {
+  opacity: 0.3;
+}
+.explore-part {
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+.explore-part:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+.explore-part.on {
+  background: rgb(74 98 168 / 0.5);
+}
+.explore-card {
+  top: 76px;
+  right: 16px;
+  width: 320px;
+  padding: 16px 18px;
+}
+.explore-bar {
+  right: 16px;
+  bottom: 38px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 9px 12px 9px 18px;
+}
+.explore-credit {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  left: 16px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+.explore-option {
+  padding: 9px 12px;
+  border: 1px solid rgb(165 188 245 / 0.24);
+  border-radius: 10px;
+  text-align: left;
+  font-size: 14px;
+}
+.explore-option:not(:disabled):hover {
+  border-color: rgb(190 208 255 / 0.7);
+}
+.explore-option.right {
+  border-color: #93c2a4;
+  background: rgb(147 194 164 / 0.2);
+}
+.explore-option.wrong {
+  border-color: #d69a9f;
+  background: rgb(214 154 159 / 0.16);
+}
+@media (max-width: 767px) {
+  .explore-list {
+    top: auto;
+    right: 10px;
+    bottom: 118px;
+    left: 10px;
+    display: none;
+    width: auto;
+    max-height: 52vh;
+    background: rgb(10 15 34 / 0.95);
+  }
+  .explore-list.open {
+    display: flex;
+  }
+  .explore-part {
+    padding: 10px 8px;
+  }
+  .explore-card {
+    top: auto;
+    right: 10px;
+    bottom: 118px;
+    left: 10px;
+    width: auto;
+  }
+  .explore-card.quiz {
+    bottom: 14px;
+  }
+  .explore-bar {
+    right: 10px;
+    bottom: 40px;
+    left: 10px;
+    flex-wrap: wrap;
+  }
+  .explore-bar label {
+    flex-basis: 100%;
+  }
+  .explore-credit {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 10px;
+    line-height: 1.3;
+  }
 }
 
 /* ---------- The garden game (pages/Garden.tsx, game/) ---------- */

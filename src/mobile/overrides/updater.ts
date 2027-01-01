@@ -1,4 +1,4 @@
-// Updates on the phone: Android apps can't replace themselves silently, so Studyhall checks
+// Updates on the phone: Android apps can't replace themselves silently, so Armillary checks
 // GitHub for a newer release and, when there is one, offers to download the new app file.
 
 import { app, net, openOutside } from '../shims/electron'

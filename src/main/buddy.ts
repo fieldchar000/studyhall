@@ -1,5 +1,5 @@
 // Nova as a study buddy, on its own initiative (each part can be switched off on Nova's page):
-//  • Focus sessions ("focus on chemistry for 45 minutes"): Studyhall's own focus timer runs (so the time is logged as
+//  • Focus sessions ("focus on chemistry for 45 minutes"): Armillary's own focus timer runs (so the time is logged as
 //    usual); Nova checks in halfway, nudges you (the globe gets upset) if you drift to YouTube, games or socials for
 //    a while, and cheers when you finish.
 //  • Briefs (briefs.ts): the morning brief the first time you're at the PC, and (if switched on) the evening wrap-up,
@@ -48,7 +48,7 @@ export function startFocus(minutes: number, subject: string, moduleId?: string |
   const m = Math.max(5, Math.min(180, Math.round(minutes || 25)))
   timer.startFocusFor(m, moduleId)
   focus = { subject: subject.trim() || 'your work', startedAt: Date.now(), endsAt: Date.now() + m * 60_000, minutes: m, halfway: m < 20, drift: 0, nudgedAt: 0, done: false }
-  return `Focus session started: ${m} minutes on ${focus.subject} (Studyhall's timer is running and logs it).`
+  return `Focus session started: ${m} minutes on ${focus.subject} (Armillary's timer is running and logs it).`
 }
 export function stopFocus(): string {
   if (!focus) return 'No focus session is running.'
@@ -68,7 +68,7 @@ async function focusTick(): Promise<void> {
   if (!f || f.done) return
   const st = timer.getState()
   const now = Date.now()
-  // Finished (the timer moved on), or stopped in Studyhall.
+  // Finished (the timer moved on), or stopped in Armillary.
   if (now >= f.endsAt - 1500 || st.phase !== 'focus') {
     f.done = true
     focus = null
@@ -78,7 +78,7 @@ async function focusTick(): Promise<void> {
     }
     return
   }
-  if (!st.running) return // paused in Studyhall
+  if (!st.running) return // paused in Armillary
   if (!f.halfway && now - f.startedAt >= (f.minutes * 60_000) / 2) {
     f.halfway = true
     buddyHooks.emote('motivate')

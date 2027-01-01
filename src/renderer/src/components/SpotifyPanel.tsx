@@ -1,5 +1,5 @@
 // Spotify: saved playlists/albums. The small embed here plays 30-second previews;
-// "Play full tracks" opens the real Spotify web player in a Studyhall window, where you
+// "Play full tracks" opens the real Spotify web player in an Armillary window, where you
 // sign in once (Premium = full tracks, search, add to playlists). Possible because this
 // build of Electron includes Widevine (castlabs ECS).
 
@@ -111,7 +111,7 @@ export function SpotifyPanel({ tall = false }: { tall?: boolean }): React.JSX.El
             <button className="btn-ghost" onClick={() => void api.embed.openSpotify(selected.url)} title="Open in the Spotify desktop app instead">
               <Icon name="external" /> Spotify app
             </button>
-            <span className="w-full text-[11px] leading-tight text-muted">The mini player above plays previews; “Play full tracks” opens Spotify in Studyhall (sign in once).</span>
+            <span className="w-full text-[11px] leading-tight text-muted">The mini player above plays previews; “Play full tracks” opens Spotify in Armillary (sign in once).</span>
           </div>
         </>
       ) : (

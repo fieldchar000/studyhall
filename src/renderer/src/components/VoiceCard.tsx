@@ -121,7 +121,7 @@ export function VoiceCard(): React.JSX.Element {
         <Icon name="mic" /> Voice — “Hey {wakeName}”
       </h2>
       <p className="mb-3 text-sm text-muted">
-        Tell Studyhall what to add, move, cancel or log, in your own words. {nm} does it straight away and writes everything in the{' '}
+        Tell Armillary what to add, move, cancel or log, in your own words. {nm} does it straight away and writes everything in the{' '}
         <button className="text-accent underline" onClick={() => navigate({ name: 'bauer' })}>
           {nm}’s log
         </button>
@@ -156,8 +156,8 @@ export function VoiceCard(): React.JSX.Element {
               <span className="block text-sm">Listen for “Hey {wakeName}”</span>
               <span className="block text-xs text-muted">
                 {phone
-                  ? 'Keeps working when Studyhall is closed, with a small “Listening” notification (Android requires it). Tap the notification’s Stop to switch off.'
-                  : 'Works while Studyhall is open or in the tray. Windows shows a microphone icon in the taskbar while it listens.'}
+                  ? 'Keeps working when Armillary is closed, with a small “Listening” notification (Android requires it). Tap the notification’s Stop to switch off.'
+                  : 'Works while Armillary is open or in the tray. Windows shows a microphone icon in the taskbar while it listens.'}
               </span>
             </span>
           </label>
@@ -188,8 +188,8 @@ export function VoiceCard(): React.JSX.Element {
           {phone && prefs?.voiceWake && (
             <div className="rounded-lg border border-line bg-canvas p-3 text-xs">
               <p className="mb-2">
-                <strong>{st.xiaomi ? 'On your Xiaomi:' : 'If it stops listening:'}</strong> Xiaomi (HyperOS/MIUI) and some other phones stop apps in the background to save battery. Set Studyhall’s battery saver to <strong>No restrictions</strong> and turn on <strong>Autostart</strong>
-                {st.xiaomi ? ' (Settings → Apps → Manage apps → Studyhall).' : '.'}
+                <strong>{st.xiaomi ? 'On your Xiaomi:' : 'If it stops listening:'}</strong> Xiaomi (HyperOS/MIUI) and some other phones stop apps in the background to save battery. Set Armillary’s battery saver to <strong>No restrictions</strong> and turn on <strong>Autostart</strong>
+                {st.xiaomi ? ' (Settings → Apps → Manage apps → Armillary).' : '.'}
               </p>
               <button className="btn" onClick={() => void Bauer.openBatterySettings().catch(() => {})}>
                 Open battery settings
@@ -213,8 +213,8 @@ export function VoiceCard(): React.JSX.Element {
           <label className="flex items-start gap-3 py-1">
             <input type="checkbox" className="mt-1" checked={prefs?.bauerOnlyWhenOpen !== false} onChange={(e) => void savePrefs({ bauerOnlyWhenOpen: e.target.checked })} />
             <span>
-              <span className="block text-sm">{nm} only while Studyhall is open</span>
-              <span className="block text-xs text-muted">{phone ? 'When you leave the app, Bauer stops listening until you come back.' : 'When you close the window (Studyhall keeps running in the tray) or quit, Bauer stops listening, leaves your screen and his AI shuts down. Open Studyhall to bring him back. Good for exams.'}</span>
+              <span className="block text-sm">{nm} only while Armillary is open</span>
+              <span className="block text-xs text-muted">{phone ? 'When you leave the app, Bauer stops listening until you come back.' : 'When you close the window (Armillary keeps running in the tray) or quit, Bauer stops listening, leaves your screen and his AI shuts down. Open Armillary to bring him back. Good for exams.'}</span>
             </span>
           </label>
           {!phone && (
@@ -280,7 +280,7 @@ function AiBrain(): React.JSX.Element {
               <div className="h-2 overflow-hidden rounded-full bg-line">
                 <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${Math.round(st.progress * 100)}%` }} />
               </div>
-              <p className="mt-1 text-xs text-muted">{Math.round(st.progress * 100)}% · you can keep using Studyhall</p>
+              <p className="mt-1 text-xs text-muted">{Math.round(st.progress * 100)}% · you can keep using Armillary</p>
             </>
           ) : (
             <button className="btn" onClick={() => void api.ai.download()}>

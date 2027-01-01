@@ -1,4 +1,4 @@
-// Added to one of your HTML guides when it's opened in the Guides page: it tells Studyhall what you've highlighted and
+// Added to one of your HTML guides when it's opened in the Guides page: it tells Armillary what you've highlighted and
 // (when asked) which part you're reading, so the chat beside it knows. The guide keeps its own sealed page: this only
 // sends text out, to the window that holds it.
 export const GUIDE_BRIDGE = `<script>(function(){

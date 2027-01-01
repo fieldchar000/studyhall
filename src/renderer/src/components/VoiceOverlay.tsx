@@ -1,5 +1,5 @@
 // The phone/tablet voice briefing sheet. Opens when you tap the mic, when the "Hey Bauer"
-// service hears you while Studyhall is open, or when you come back from a "Bauer heard you"
+// service hears you while Armillary is open, or when you come back from a "Bauer heard you"
 // notification. Listens with Android's own recogniser, then does it straight away (with Undo),
 // or shows the list to check first if "Ask before doing things" is on.
 
@@ -95,7 +95,7 @@ export function VoiceOverlay(): React.JSX.Element | null {
     }
   }, [review])
 
-  /** Briefings the service wrote down while Studyhall was closed. */
+  /** Briefings the service wrote down while Armillary was closed. */
   const takePending = useCallback(async (): Promise<void> => {
     const { items } = await Bauer.pending().catch(() => ({ items: [] as { text: string }[] }))
     if (items.length) await review(items.map((i) => i.text).join('. '))
@@ -124,7 +124,7 @@ export function VoiceOverlay(): React.JSX.Element | null {
       if (p.voiceWake) void Bauer.start({ sensitivity: p.voiceSensitivity ?? 50 }).catch(() => {})
     })
     void takePending()
-    // "Bauer only while Studyhall is open": stop listening when you leave the app, start again when you come back.
+    // "Bauer only while Armillary is open": stop listening when you leave the app, start again when you come back.
     const onVis = (): void =>
       void api.prefs.get().then((p) => {
         if (!p.voiceWake || p.bauerOnlyWhenOpen === false) return

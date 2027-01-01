@@ -1,7 +1,7 @@
 // Nova's "hologram" look: a sphere of light built from broken rings, circuit traces wrapped round it, little data
-// panels, soft out-of-focus sparks and spokes running in to a lens-like core, in Studyhall's blue (or warm gold).
+// panels, soft out-of-focus sparks and spokes running in to a lens-like core, in Armillary's blue (or warm gold).
 // It turns slowly at rest; while it listens the sparks shimmer with your voice; while it thinks it turns faster and
-// signals race along the traces; while it speaks the core and rings pulse with its voice. Studyhall's own drawing
+// signals race along the traces; while it speaks the core and rings pulse with its voice. Armillary's own drawing
 // (canvas 2D, additive light and a soft bloom), used on Nova's main screen and by the floating Nova.
 
 export type HoloMode = 'idle' | 'listen' | 'think' | 'talk'

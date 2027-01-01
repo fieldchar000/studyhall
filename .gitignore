@@ -16,3 +16,6 @@ build/nova-keys.exe
 build/nova-eyes.exe
 build/roamies-hands.exe
 native/roamies-hands/target/
+
+# built by scripts/maker-kit.mjs
+src/main/gen/

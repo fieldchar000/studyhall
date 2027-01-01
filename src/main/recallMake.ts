@@ -5,7 +5,7 @@
 //  • slides and notes: Nova's own questions on them, multiple choice and short answer, a number to suit its length.
 // Once per file. Paced so it never eats your Claude plan: one file every few minutes, only while the 5-hour window
 // is under half used and the week's well under your cap, this week's files first.
-import { claudeChat, claudeReady, claudeStatus, claudeBlocked } from './claude'
+import { backgroundSpent, claudeChat, claudeReady, claudeStatus, claudeBlocked, inBackground } from './claude'
 import { create, get, getSetting, list, setSetting } from './db'
 import { docText } from './docText'
 import { absolutePath } from './files'
@@ -162,6 +162,7 @@ async function room(): Promise<string> {
   if (!claudeReady()) return 'Claude isn’t connected'
   const blocked = claudeBlocked(getPrefs())
   if (blocked) return blocked
+  if (backgroundSpent()) return 'background work has used its share of this week’s Claude'
   const st = await claudeStatus().catch(() => null)
   const u = st?.usage
   if (u?.fiveHour != null && u.fiveHour >= 50) return 'waiting for your 5-hour Claude window to free up'
@@ -176,7 +177,7 @@ export function startRecallMaking(): void {
     if (busy || Date.now() - last < 4 * 60_000) return
     busy = true
     try {
-      if (await makeOne()) last = Date.now()
+      if (await inBackground(makeOne)) last = Date.now()
     } catch (e) {
       console.warn('Recall questions:', e instanceof Error ? e.message : e)
     } finally {

@@ -1,4 +1,4 @@
-// The Brain: everything in Studyhall as one web of connected dots — modules, weeks, notes,
+// The Brain: everything in Armillary as one web of connected dots — modules, weeks, notes,
 // files, assessments, people, memories, journal days — plus the ideas that run through them.
 //
 // How things get linked (all offline, no AI):

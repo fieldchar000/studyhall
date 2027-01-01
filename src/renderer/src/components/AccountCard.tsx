@@ -154,7 +154,7 @@ function SignedIn(): React.JSX.Element {
         )}
         <span className="text-muted">Cloud files</span>
         <span>
-          {used == null ? '—' : `${formatBytes(used)} of 1 GB (shared by everyone on this Studyhall)`}
+          {used == null ? '—' : `${formatBytes(used)} of 1 GB (shared by everyone on this Armillary)`}
           {used != null && used > 800 * 1024 * 1024 && <span className="ml-1 text-danger">— nearly full</span>}
         </span>
       </div>

@@ -418,7 +418,7 @@ class Engine {
       return text.replace(/\s+/g, ' ').trim()
     }
     // Never leave the panel spinning: give up after two minutes.
-    const timeout = new Promise<never>((_r, reject) => setTimeout(() => reject(new Error('Writing it down took too long. Try again, or restart Studyhall.')), 120_000))
+    const timeout = new Promise<never>((_r, reject) => setTimeout(() => reject(new Error('Writing it down took too long. Try again, or restart Armillary.')), 120_000))
     await Promise.race([this.loadAsr(), timeout])
     const t0 = Date.now()
     // Longer than Whisper's 30-second window: read it in overlapping pieces.
@@ -487,7 +487,7 @@ class Engine {
 
 const errText = (e: unknown): string => {
   const m = e instanceof Error ? e.message : String(e)
-  if (/Permission|NotAllowed/i.test(m)) return 'Studyhall isn’t allowed to use the microphone. Check Windows Settings → Privacy → Microphone.'
+  if (/Permission|NotAllowed/i.test(m)) return 'Armillary isn’t allowed to use the microphone. Check Windows Settings → Privacy → Microphone.'
   if (/NotFound|Requested device not found/i.test(m)) return 'No microphone found.'
   return m
 }

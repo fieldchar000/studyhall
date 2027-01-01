@@ -1,5 +1,5 @@
 // Copied from Roamies 0.1.41 (showcase/roamies/agent.js) by Ken Kai, AGPL-3.0-only: https://github.com/KenKaiii/Roamies
-// Studyhall changes: only the colours (your dark blue and light blue instead of teal).
+// Armillary changes: only the colours (your dark blue and light blue instead of teal).
 // Agent layer for the sidekick. Speech, question and listening bubbles, the thinking tag and the task tag are drawn in
 // the card look (glass.js) over the LED body; talking, thinking and tools drive the pose, face and voice blips.
 // API: agent.say(text) / agent.think(text) return handles with append(), end() and a `closed` promise.
@@ -978,7 +978,7 @@
         setStation(x, y); m.x = x; m.y = y; m.vx = m.vy = 0; m.mode = 'rest'; m.rest = 1;
         station.moving = false; station.flee = 0; station.quietUntil = now + 1;
       },
-      // Studyhall: is it following the cursor (it popped up beside it for a request), and gliding to a spot and
+      // Armillary: is it following the cursor (it popped up beside it for a request), and gliding to a spot and
       // staying there (Nova stays on screen, so it must stop following once you're done).
       following: () => !!station.byCursor,
       settle: (x, y) => { setStation(x, y); m.goTo(x, y); station.moving = true; station.rush = false; station.flee = 0; station.quietUntil = now + 2; },

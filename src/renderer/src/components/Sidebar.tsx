@@ -9,9 +9,11 @@ import { setModeAccent } from '@/lib/appearance'
 import { openSearch } from './SearchPalette'
 import { startBrief } from '@/lib/voice'
 import { UpdateBanner } from './UpdateBanner'
+import mark from '@/assets/armillary.png'
 import { Icon, SaveIndicator } from './ui'
 import { isPhoneApp, setDrawer, useDrawer, useNarrow } from '@/lib/platform'
 import { usePrefs } from '@/lib/prefs'
+import { INSIDE, usePins } from '@/lib/courses'
 
 interface NavItem {
   label: string
@@ -48,13 +50,11 @@ const groups: { title?: string; items: NavItem[] }[] = [
     title: 'category',
     items: [
       // Study
-      { label: 'Modules', icon: 'modules', route: { name: 'modules' }, match: ['modules', 'module'], modes: ['study'] },
-      { label: 'Materials', icon: 'materials', route: { name: 'materials' }, match: ['materials'], modes: ['study'] },
+      // (materials, guides, flashcards, exam prep, videos and grades are inside it: lib/courses.ts)
+      { label: 'Courses', icon: 'modules', route: { name: 'courses' }, match: ['courses', 'explore', 'make', 'modules', 'module', 'materials', 'guides', 'guide', 'exams', 'paper', 'quiz', 'grades', 'flashcards', 'deck', 'videos', 'video'], modes: ['study'] },
       { label: 'Active recall', icon: 'recall', route: { name: 'recall' }, match: ['recall'], modes: ['study'] },
       { label: 'Assignments', icon: 'checklist', route: { name: 'assignments' }, match: ['assignments'], modes: ['study'] },
-      { label: 'Guides', icon: 'book', route: { name: 'guides' }, match: ['guides', 'guide'], modes: ['study'] },
       projects('Projects', ['study']),
-      { label: 'Exam Prep', icon: 'exam', route: { name: 'exams' }, match: ['exams', 'paper', 'quiz'], modes: ['study'] },
       { label: 'Garden', icon: 'garden', route: { name: 'garden' }, match: ['garden'], modes: ['study'] },
       { label: 'Timetable', icon: 'calendar', route: { name: 'timetable' }, match: ['timetable'], modes: ['study'] },
       // Work
@@ -72,6 +72,7 @@ const groups: { title?: string; items: NavItem[] }[] = [
       { label: 'Money', icon: 'wallet', route: { name: 'money' }, match: ['money'], modes: ['life'] },
       projects('Goals', ['life']),
       // DevKit
+      { label: 'Workshop', icon: 'code', route: { name: 'workshop' }, match: ['workshop'], modes: ['dev'] },
       { label: 'Feeds', icon: 'rss', route: { name: 'feeds' }, match: ['feeds'], modes: ['dev'] },
       { label: 'Reading list', icon: 'bookmark', route: { name: 'reading' }, match: ['reading'], modes: ['dev'] },
       { label: 'Codex', icon: 'scroll', route: { name: 'codex' }, match: ['codex'], modes: ['dev'] },
@@ -80,9 +81,8 @@ const groups: { title?: string; items: NavItem[] }[] = [
       // Shared tools
       { label: 'Notes', icon: 'note', route: { name: 'notes' }, match: ['notes'], modes: ['study', 'life', 'dev'] },
       { label: 'Mindmaps', icon: 'mindmap', route: { name: 'mindmaps' }, match: ['mindmaps', 'mindmap'], modes: ALL },
-      { label: 'Flashcards', icon: 'cards', route: { name: 'flashcards' }, match: ['flashcards', 'deck'], modes: ['study', 'life'] },
-      { label: 'Videos', icon: 'play', route: { name: 'videos' }, match: ['videos', 'video'], modes: ALL },
-      { label: 'Grades', icon: 'grades', route: { name: 'grades' }, match: ['grades'], modes: ['study'] }
+      { label: 'Flashcards', icon: 'cards', route: { name: 'flashcards' }, match: ['flashcards', 'deck'], modes: ['life'] },
+      { label: 'Videos', icon: 'play', route: { name: 'videos' }, match: ['videos', 'video'], modes: ['work', 'life', 'dev'] }
     ]
   },
   {
@@ -97,6 +97,7 @@ const groups: { title?: string; items: NavItem[] }[] = [
 
 /** Pages that only exist in some modes: switching away from them goes Home. */
 const MODE_PAGES: Partial<Record<Route['name'], Mode[]>> = {
+  courses: ['study'],
   modules: ['study'],
   module: ['study'],
   materials: ['study'],
@@ -122,6 +123,7 @@ const MODE_PAGES: Partial<Record<Route['name'], Mode[]>> = {
   money: ['life'],
   briefing: ['dev'],
   feeds: ['dev'],
+  workshop: ['dev'],
   reading: ['dev'],
   codex: ['dev'],
   forecasts: ['dev'],
@@ -132,6 +134,7 @@ export function Sidebar(): React.JSX.Element {
   const route = useRoute()
   const mode = useMode()
   const enabled = useEnabledModes()
+  const pins = usePins()
   const inboxCount = useLive(['inbox_items'], async () => (await api.list('inbox_items', { processed_at: null })).length, []).data ?? 0
   const badge = (label: string): number => (label === 'Inbox' ? inboxCount : 0)
   const shown = MODES.filter((m) => enabled.includes(m.mode))
@@ -226,16 +229,10 @@ export function Sidebar(): React.JSX.Element {
         </button>
       )}
       <div className="flex items-center gap-3 px-4 pt-5 pb-4">
-        <span
-          className="logo-orb flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-[20px] leading-none text-on-accent"
-          style={{ fontFamily: 'var(--font-display)', fontWeight: 600, boxShadow: '0 0 0 2px var(--color-sidebar), 0 0 0 3px var(--color-brass)' }}
-          aria-hidden
-        >
-          S
-        </span>
+        <img src={mark} alt="" className="h-11 w-11 shrink-0" />
         <div className="leading-tight">
           <div className="text-[19px] font-semibold tracking-[-0.01em]" style={{ fontFamily: 'var(--font-display)' }}>
-            Studyhall
+            Armillary
           </div>
           <div className="label-caps mt-0.5" style={{ fontSize: 9.5 }}>
             {MODES.find((m) => m.mode === mode)?.label}
@@ -291,7 +288,7 @@ export function Sidebar(): React.JSX.Element {
         <button
           onClick={() => void startBrief()}
           className="grid w-9 shrink-0 place-items-center rounded-md border border-line bg-panel text-muted transition-colors hover:text-ink"
-          title="Brief Bauer — tell Studyhall what to add, cancel or log"
+          title="Brief Bauer — tell Armillary what to add, cancel or log"
           aria-label="Talk to Nova"
         >
           <Icon name="mic" size={15} />
@@ -300,8 +297,11 @@ export function Sidebar(): React.JSX.Element {
 
       <nav className="flex min-h-0 flex-col gap-4 overflow-auto px-3 pb-2">
         {groups.map((group, gi) => {
-          const items = group.items.filter((item) => item.modes.includes(mode))
-          if (!items.length) return null
+          const own = group.items.filter((item) => item.modes.includes(mode))
+          if (!own.length) return null
+          // (pages pinned in Courses come right after it)
+          const pinned: NavItem[] = mode === 'study' ? INSIDE.filter((p) => pins.includes(p.id)).map((p) => ({ label: p.label, icon: p.icon, route: p.route, match: [p.route.name], modes: ['study'] })) : []
+          const items = own.flatMap((item) => (item.label === 'Courses' ? [{ ...item, match: item.match.filter((r) => !pinned.some((p) => p.match.includes(r))) }, ...pinned] : [item]))
           const title = group.title === 'category' ? MODES.find((m) => m.mode === mode)?.label : group.title
           return (
             <div key={gi} className="flex flex-col gap-0.5">
@@ -350,7 +350,7 @@ export function MobileBar(): React.JSX.Element {
   const open = useDrawer()
   const partnerLabel = useProfile()?.partner_label || 'Partner'
   const item = groups.flatMap((g) => g.items).find((i) => i.match.includes(route.name) && i.modes.includes(mode)) ?? groups.flatMap((g) => g.items).find((i) => i.match.includes(route.name))
-  const title = item ? (item.label === 'Partner' ? partnerLabel : item.label) : 'Studyhall'
+  const title = item ? (item.label === 'Partner' ? partnerLabel : item.label) : 'Armillary'
   return (
     <>
       <header className="mobile-bar spine on-dark flex items-center gap-1 px-2 md:hidden">

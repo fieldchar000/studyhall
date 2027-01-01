@@ -1,5 +1,5 @@
-// The PoliteMall page: the real Brightspace (signed in, in Studyhall's own PoliteMall session) shown inside the page,
-// and beside it what Studyhall read from it: what's due (quizzes first), what's new since last time, each course's
+// The PoliteMall page: the real Brightspace (signed in, in Armillary's own PoliteMall session) shown inside the page,
+// and beside it what Armillary read from it: what's due (quizzes first), what's new since last time, each course's
 // weeks with buttons (teach me, summarise, flashcards, save to Materials), grades, search, and how ready you are for
 // each quiz (from your flashcards). Read-only, like everything PoliteMall: nothing is ever submitted or posted.
 
@@ -96,7 +96,7 @@ function whatChanged(before: SchoolData, after: SchoolData): PoliteNew[] {
   return out
 }
 
-// ---------- Due items as Studyhall tasks ----------
+// ---------- Due items as Armillary tasks ----------
 
 type DueItem = {
   key: string
@@ -152,7 +152,7 @@ export function dueItems(d: SchoolData | null = schoolData(), days = 7): DueItem
   }
   return out.sort((x, y) => (x.kind === y.kind ? 0 : x.kind === 'quiz' ? -1 : 1) || Date.parse(x.due) - Date.parse(y.due))
 }
-/** Quizzes and assignments due in the next 30 days become Studyhall tasks (once each; ticked off when done). */
+/** Quizzes and assignments due in the next 30 days become Armillary tasks (once each; ticked off when done). */
 function syncTasks(d: SchoolData): void {
   if (getPrefs().politeTasks === false) return
   const keys = getSetting<Record<string, string>>('polite_tasks') ?? {}
@@ -167,7 +167,7 @@ function syncTasks(d: SchoolData): void {
       const t = create<{ id: string }>('tasks', {
         title,
         due_at: it.due,
-        notes: 'From PoliteMall (Studyhall keeps it up to date).',
+        notes: 'From PoliteMall (Armillary keeps it up to date).',
         labels: JSON.stringify(['PoliteMall']),
         status: 'todo',
         mode: 'study'
@@ -268,7 +268,7 @@ export function politePageData(): unknown {
 export async function politeAction(a: { kind: string; courseId: number; topicId?: number; id?: number; name?: string; due?: string; url?: string }): Promise<string> {
   const d = schoolData()
   const c = d?.courses.find((x) => x.id === Number(a.courseId))
-  if (!c) return 'That course isn’t in what Studyhall read. Press Check now.'
+  if (!c) return 'That course isn’t in what Armillary read. Press Check now.'
   // A due quiz or assignment: its own page (the quiz's start page, the assignment's submission page).
   if (a.kind === 'quiz' && a.id) {
     politeGo(`${LMS}/d2l/lms/quizzing/user/quiz_summary.d2l?qi=${Number(a.id)}&ou=${c.id}`)
@@ -291,7 +291,7 @@ export async function politeAction(a: { kind: string; courseId: number; topicId?
   const t = flat(c.modules)
     .flatMap((x) => x.m.topics)
     .find((x) => x.id === Number(a.topicId))
-  if (!t) return 'That file isn’t in what Studyhall read. Press Check now.'
+  if (!t) return 'That file isn’t in what Armillary read. Press Check now.'
   if (a.kind === 'open') {
     politeGo(`${LMS}/d2l/le/content/${c.id}/viewContent/${t.id}/View`)
     return ''

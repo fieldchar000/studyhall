@@ -1,5 +1,5 @@
 // PoliteMall into your modules, by itself: each course you study (recall-courses.json; all but Health and Wellness
-// to start) gets a Studyhall module, its weeks ("WEEK 4", "Week 2: Wound Care", "Lesson 3") become the module's
+// to start) gets an Armillary module, its weeks ("WEEK 4", "Week 2: Wound Care", "Lesson 3") become the module's
 // weeks, and each week's slides, PDFs and worksheets are downloaded into it (an answer sheet is kept as a worksheet
 // too, and goes with its worksheet when questions are made). Once each: a file already filed isn't fetched again.
 // Runs after each PoliteMall check, on the PC. Nothing on PoliteMall is changed.
@@ -58,7 +58,7 @@ export const isAnswers = (title: string): boolean => /\b(ans|an+s+w+e*r+s?|answe
 type Filed = Record<string, string> // PoliteMall topic id → material id
 const filed = (): Filed => getSetting<Filed>('polite_filed') ?? {}
 
-/** The Studyhall module for a course (made if there isn't one), matched by its code or its name. */
+/** The Armillary module for a course (made if there isn't one), matched by its code or its name. */
 function moduleFor(c: SchoolCourse): string {
   const mods = list<{ id: string; code: string; name: string }>('modules', { archived: 0 })
   const stem = stemOf(c).toLowerCase()
